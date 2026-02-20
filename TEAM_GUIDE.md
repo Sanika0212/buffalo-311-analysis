@@ -9,81 +9,149 @@ cd buffalo-311-analysis
 # Install dependencies
 pip install -r requirements.txt
 
-# Download data (if not already present)
+# Download data (run once)
 python src/data_collection.py
+
+# Clean data
+python src/data_cleaning.py
+
+# Run EDA
+python src/eda.py
 ```
 
 ---
 
-## Daily Workflow
-```bash
-# 1. Always pull first
-git pull
+## Phase 1 Deliverables Checklist (100 marks total)
 
-# 2. Do your task (edit files)
+### Report Deliverables - Google Doc (75 marks)
 
-# 3. Check what you changed
-git status
+#### Workshop Slides [2 marks] - DUE FEB 20
+- [x] Create 1-3 slides for workshop presentation
+- [ ] Add team member names to slides
+- [ ] Practice presentation
 
-# 4. Add your files
-git add src/your_file.py
+#### Problem Statement [15 marks]
+**Context & Significance (8 marks):**
+- [ ] Write background motivating objectives
+- [ ] Add 3+ real-world examples where 311 issues impact stakeholders
+- [ ] Quantify significance (cost, people affected, frequency)
 
-# 5. Commit with good message
-git commit -m "feat: description of what you did"
+**Impact & Use Cases (7 marks):**
+- [ ] Define 4+ distinct use cases
+- [ ] Identify target user group and benefit for each
+- [ ] Explain how approach differs from existing solutions
+- [ ] Discuss scalability and broader applicability
 
-# 6. Push
-git push
-```
+#### Data Sources [8 marks]
+- [ ] Document primary data source (Buffalo Open Data Portal)
+- [ ] Cite and link all data sources
+- [ ] Describe dataset attributes (34 columns)
+- [ ] Note: 1.13M rows exceeds 50k minimum requirement
+
+#### Data Cleaning/Processing [20 marks]
+- [ ] Document 10+ distinct cleaning operations
+- [ ] Explain WHY each operation was necessary
+- [ ] Explain HOW each was implemented
+- [ ] Verify pipeline runs in fresh environment (teammate test)
+- [ ] Include reproducibility confirmation statement
+
+#### Dead Ends [5 marks]
+- [ ] Document 3+ approaches that didn't work
+- [ ] Explain what was learned from each failure
+- [ ] Examples to document:
+  - [ ] Initial geocoding issues (97% invalid coordinates)
+  - [ ] Tried approaches for handling missing neighborhoods
+  - [ ] Any API/scraping attempts that failed
+
+#### Exploratory Data Analysis [20 marks]
+- [ ] Include 10+ significant EDA operations
+- [ ] Add figures with proper labels and titles
+- [ ] Add tables where appropriate
+- [ ] Explain how EDA informed cleaning decisions
+- [ ] Follow John Tukey's principles
+
+#### Surprise Findings [5 marks]
+- [ ] Describe what surprised you in the data
+- [ ] Explain how it changed your approach
+- [ ] Use domain-specific reasoning
+- [ ] Examples:
+  - [ ] 2022 had 28% spike (larger than COVID year 2020)
+  - [ ] Weekend response times faster than weekdays
+  - [ ] Housing violations dominate (14.8%)
+
+#### Design Decisions Section
+- [ ] Document key technical choices made
+- [ ] Explain rationale for each decision
 
 ---
 
-## Pick Your Tasks (Check Off When Done)
+### Code Deliverables - GitHub (25 marks)
+
+#### Code Organization & Readability [10 marks]
+- [ ] Clear file/folder structure
+- [ ] Meaningful variable/function names
+- [ ] Consistent code style
+- [ ] Appropriate comments
+
+#### README Quality [5 marks]
+- [ ] Project overview/description
+- [ ] Setup instructions (< 10 min to reproduce)
+- [ ] How to run each script
+- [ ] Dependencies listed
+- [ ] NO Colab notebooks
+
+#### Git Practices [5 marks]
+- [ ] 20+ total commits
+- [ ] 5+ commits per team member
+- [ ] Commits across 5+ different days
+- [ ] Meaningful commit messages
+- [ ] No commits > 500 lines
+
+#### Dependencies & Reproducibility [5 marks]
+- [ ] Complete requirements.txt
+- [ ] Code runs via `pip install -r requirements.txt`
+- [ ] Tested in fresh environment
+
+---
+
+## Task Pick List (For Commits)
 
 ### Data Cleaning Tasks
 - [ ] Add address standardization (clean street names)
 - [ ] Add duplicate detection by Case Reference
-- [ ] Handle null values in Neighborhood column
+- [ ] Handle null values in Neighborhood column (8.4% unknown)
 - [ ] Validate zipcode format (5 digits)
 - [ ] Add logging to track cleaning steps
 - [ ] Create cleaning summary report function
+- [ ] Add data validation checks
 
 ### EDA Tasks
 - [ ] Add seasonal heatmap (month × year)
 - [ ] Add response time by request type boxplot
-- [ ] Add neighborhood map visualization
-- [ ] Add top 10 growing request types chart
+- [ ] Add top 10 growing/declining request types chart
 - [ ] Add weekday vs weekend comparison
-- [ ] Add council district analysis
+- [ ] Add council district deep dive
 - [ ] Add police district vs request type analysis
+- [ ] Add correlation analysis improvements
+- [ ] Add statistical test interpretations
 
 ### Documentation Tasks
-- [ ] Update README with project description
+- [ ] Update README with full project description
 - [ ] Add data dictionary (explain each column)
-- [ ] Document cleaning decisions
-- [ ] Add example usage in README
-- [ ] Document dead ends we tried
-- [ ] Add comments to complex functions
+- [ ] Document all cleaning operations with rationale
+- [ ] Document dead ends section content
+- [ ] Document surprise findings
+- [ ] Add inline comments to complex functions
+- [ ] Create CONTRIBUTING.md for team
 
 ### Code Improvements
 - [ ] Add error handling to data_collection.py
-- [ ] Add progress bars to long operations
-- [ ] Create config file for paths
-- [ ] Add unit tests for cleaning functions
-- [ ] Refactor repeated code into functions
-- [ ] Add type hints to functions
-
----
-
-## Commit Message Cheat Sheet
-
-| Type | When to Use | Example |
-|------|-------------|---------|
-| `feat:` | New feature | `feat: add neighborhood heatmap` |
-| `fix:` | Bug fix | `fix: handle missing dates` |
-| `docs:` | Documentation | `docs: update README setup steps` |
-| `style:` | Formatting | `style: fix chart labels` |
-| `refactor:` | Code cleanup | `refactor: simplify cleaning pipeline` |
-| `test:` | Tests | `test: add validation tests` |
+- [ ] Add progress bars (tqdm) to long operations
+- [ ] Create config.py for paths/constants
+- [ ] Add input validation to functions
+- [ ] Refactor repeated code into utilities
+- [ ] Add type hints to all functions
+- [ ] Add docstrings to all functions
 
 ---
 
@@ -91,72 +159,88 @@ git push
 ```
 buffalo-311-analysis/
 ├── data/
-│   ├── raw/              <- Original data (don't edit)
-│   └── processed/        <- Cleaned data
-├── outputs/              <- Generated charts & tables
+│   ├── raw/                    <- Original downloaded data
+│   └── processed/              <- Cleaned data files
+├── outputs/                    <- Generated charts & CSV tables
 ├── src/
-│   ├── data_collection.py  <- Downloads data
-│   ├── data_cleaning.py    <- Cleans data
-│   └── eda.py              <- Creates visualizations
-├── README.md
-└── requirements.txt
+│   ├── data_collection.py      <- Downloads from Buffalo Open Data
+│   ├── data_cleaning.py        <- 11 cleaning operations
+│   ├── eda.py                  <- Main EDA orchestrator
+│   ├── eda_core.py             <- Shared utilities & config
+│   ├── eda_temporal.py         <- Time-based analysis
+│   ├── eda_categorical.py      <- Type/status analysis
+│   └── eda_geographic.py       <- Location/response time analysis
+├── TEAM_GUIDE.md               <- This file
+├── COMMIT_PLAN.md              <- Commit schedule
+├── README.md                   <- Project overview
+└── requirements.txt            <- Python dependencies
 ```
 
 ---
 
 ## Running the Pipeline
 ```bash
-# Step 1: Get data
+# Step 1: Get data (downloads ~350MB)
 python src/data_collection.py
 
-# Step 2: Clean data
+# Step 2: Clean data (creates 311_cleaned.csv)
 python src/data_cleaning.py
 
-# Step 3: Run EDA
+# Step 3: Run EDA (generates all visualizations)
 python src/eda.py
 
-# All outputs go to outputs/ folder
+# Outputs saved to outputs/ folder
 ```
 
 ---
 
-## Quick Tips
+## Commit Message Format
 
-**Before you start working:**
-```bash
-git pull   # Always!
-```
-
-**Keep commits small:**
-- One feature = one commit
-- ~50-200 lines max
-- Don't bundle multiple changes
-
-**Stuck? Check the data:**
-```python
-import pandas as pd
-df = pd.read_csv('data/processed/311_cleaned.csv')
-df.head()
-df.columns
-df['Type'].value_counts()
-```
-
-**Avoid merge conflicts:**
-- Tell team what file you're editing
-- Pull often
-- Push when done (don't sit on changes)
+| Type | When to Use | Example |
+|------|-------------|---------|
+| `feat:` | New feature | `feat: add neighborhood heatmap` |
+| `fix:` | Bug fix | `fix: handle missing dates` |
+| `docs:` | Documentation | `docs: update README setup` |
+| `style:` | Formatting only | `style: fix chart labels` |
+| `refactor:` | Code restructure | `refactor: split eda.py into modules` |
+| `test:` | Adding tests | `test: add cleaning validation` |
+| `chore:` | Maintenance | `chore: update requirements.txt` |
 
 ---
 
-## Key Deadlines
-| Date | What |
-|------|------|
-| Feb 20 | Workshop (slides) |
-| Feb 27 | Final submission |
+## Quick Reference
 
-## Requirements Checklist
-- [ ] 20+ total commits
-- [ ] 5+ commits per person
-- [ ] Commits on 5+ different days
-- [ ] Meaningful commit messages
-- [ ] <500 lines per commit
+**Key Stats for Report:**
+```
+Total Records:     1,128,236
+Date Range:        July 2008 - May 2024
+Resolution Rate:   99.4%
+Median Response:   4.8 days (114 hours)
+Top Type:          Housing Violations (14.8%)
+Top Department:    Public Works (63.5%)
+Peak Year:         2022 (99,468 requests)
+Neighborhoods:     36
+```
+
+**Data Source Citation:**
+```
+City of Buffalo. (2024). 311 Service Requests (July 2008 - May 2024).
+Buffalo Open Data Portal.
+https://data.buffalony.gov/Quality-of-Life/311-Service-Requests-July-2008-May-2024-/whkc-e5vr
+```
+
+---
+
+## Deadlines
+
+| Date | Deliverable |
+|------|-------------|
+| **Feb 20** | Workshop presentation (slides) |
+| **Feb 27 @ 11:59 PM** | Final submission |
+
+## Submission Requirements
+1. Submit `.txt` file to UBLearns containing:
+   - GitHub repo URL
+   - Google Doc report link
+2. Google Doc shared with instructors (Commenter access)
+3. Invite instructor/grader/TA to GitHub repo

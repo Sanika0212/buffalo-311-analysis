@@ -3,6 +3,9 @@ data/raw/*.csv
 data/raw/*.xlsx
 data/raw/*.json
 
+# Project PDF (not for git)
+*.pdf
+
 # Python
 __pycache__/
 *.py[cod]

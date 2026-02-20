@@ -1,0 +1,79 @@
+# Buffalo 311: Urban Service Delivery Efficiency & Equity Analysis
+
+## Overview
+Analysis of Buffalo's 311 service request data (2008–present) to uncover patterns in response times, service equity across neighborhoods, and seasonal demand trends. This project uses two datasets from the Buffalo Open Data Portal covering 1.2M+ non-emergency service requests.
+
+**Course:** EAS 587 — Spring 2026  
+**Phase:** 1 — Data Acquisition, Cleaning & EDA
+
+## Research Questions
+1. How have 311 request volumes and types shifted over 16 years — and what drives those changes?
+2. Which neighborhoods experience the slowest response times, and do patterns correlate with demographics?
+3. Can we identify seasonal or recurring issues to help the city allocate resources proactively?
+
+## Data Sources
+- **311 Service Requests (July 2008 – May 2024):** [Buffalo Open Data Portal](https://data.buffalony.gov/Quality-of-Life/311-Service-Requests/whkc-e5vr)
+- **311 Service Requests (May 2024 – Present):** [Buffalo Open Data Portal](https://data.buffalony.gov/Quality-of-Life/311-Service-Requests-May-2024-Present-/3tj7-3tdz)
+
+> **Note:** Raw data files exceed 50MB. See [Data Download](#data-download) for instructions.
+
+## Setup Instructions
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/<your-username>/buffalo-311-analysis.git
+cd buffalo-311-analysis
+```
+
+### 2. Create a virtual environment (recommended)
+```bash
+python -m venv venv
+source venv/bin/activate   # Linux/Mac
+venv\Scripts\activate      # Windows
+```
+
+### 3. Install dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Data Download
+Since raw data files exceed 50MB, download them manually:
+
+1. Download [311 Requests (2008–2024)](https://data.buffalony.gov/api/views/whkc-e5vr/rows.csv?accessType=DOWNLOAD) → save as `data/raw/311_requests_2008_2024.csv`
+2. Download [311 Requests (May 2024–Present)](https://data.buffalony.gov/api/views/3tj7-3tdz/rows.csv?accessType=DOWNLOAD) → save as `data/raw/311_requests_2024_present.csv`
+
+### 5. Run the pipeline
+```bash
+# Step 1: Data collection & merging
+python src/data_collection.py
+
+# Step 2: Data cleaning
+python src/data_cleaning.py
+
+# Step 3: Exploratory data analysis
+python src/eda.py
+```
+
+All cleaned data will be saved to `data/processed/`. EDA outputs (figures, tables) will be saved to `outputs/`.
+
+## Repository Structure
+```
+project-repo/
+├── README.md
+├── requirements.txt
+├── data/
+│   ├── raw/                  # Original unmodified data (not committed — see download instructions)
+│   └── processed/            # Cleaned and processed data
+├── src/
+│   ├── data_collection.py    # Data download and merging
+│   ├── data_cleaning.py      # Cleaning pipeline
+│   └── eda.py                # Exploratory data analysis
+└── outputs/                  # EDA figures and tables
+```
+
+## Team Members
+<!-- Add your names here -->
+
+## Reproducibility
+This pipeline has been verified to run in a fresh Python environment on a teammate's machine. See requirements.txt for all dependencies.

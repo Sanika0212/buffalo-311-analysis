@@ -28,3 +28,4 @@ Thumbs.db
 # Jupyter
 .ipynb_checkpoints/
 SUBMISSION.txt
+data/processed/*.csv

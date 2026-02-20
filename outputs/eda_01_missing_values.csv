@@ -1,0 +1,39 @@
+,Missing Count,Missing %,Dtype
+Longitude,1094648,97.02,float64
+Latitude,1094648,97.02,float64
+X Coordinate,546330,48.42,float64
+Y Coordinate,546330,48.42,float64
+Location,94108,8.34,object
+Address Number,80539,7.14,object
+Property ID,80081,7.1,object
+Address Line 1,6865,0.61,object
+Closed Date,6538,0.58,datetime64[ns]
+response_time_hours,6538,0.58,float64
+Council District,3145,0.28,object
+2010 Census Tract,0,0.0,object
+2010 Census Block Group,0,0.0,object
+2010 Census Block,0,0.0,object
+Case Reference,0,0.0,object
+TRACTCE20,0,0.0,object
+Neighborhood,0,0.0,object
+GEOID20_blockgroup,0,0.0,object
+GEOID20_block,0,0.0,object
+year,0,0.0,int64
+month,0,0.0,int64
+day_of_week,0,0.0,object
+GEOID20_tract,0,0.0,object
+Police District,0,0.0,object
+Census Block,0,0.0,object
+Census Block Group,0,0.0,object
+Census Tract,0,0.0,object
+Open Date,0,0.0,datetime64[ns]
+Council District 2011,0,0.0,object
+Zipcode,0,0.0,object
+State,0,0.0,object
+City,0,0.0,object
+Object Type,0,0.0,object
+Type,0,0.0,object
+Reason,0,0.0,object
+Subject,0,0.0,object
+Status,0,0.0,object
+hour,0,0.0,int64

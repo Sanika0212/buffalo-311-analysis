@@ -217,9 +217,9 @@ def clean_09_standardize_location(df):
          Addresses may have inconsistent formatting.
     HOW: Filter lat/lon to Buffalo bounding box; standardize address formatting.
     """
-    # Buffalo approximate bounding box
-    BUFFALO_LAT = (42.82, 42.97)
-    BUFFALO_LON = (-78.92, -78.79)
+    # Buffalo approximate bounding box (expanded to include greater Buffalo area)
+    BUFFALO_LAT = (42.80, 43.05)
+    BUFFALO_LON = (-78.95, -78.70)
 
     lat_col = next((c for c in df.columns if "lat" in c.lower()), None)
     lon_col = next((c for c in df.columns if "lon" in c.lower() or "lng" in c.lower()), None)

@@ -21,7 +21,7 @@ Analysis of Buffalo's 311 service request data (2008–present) to uncover patte
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/<your-username>/buffalo-311-analysis.git
+git clone https://github.com/Gustav-Proxi/buffalo-311-analysis.git
 cd buffalo-311-analysis
 ```
 
@@ -37,22 +37,25 @@ venv\Scripts\activate      # Windows
 pip install -r requirements.txt
 ```
 
-### 4. Data Download
-Since raw data files exceed 50MB, download them manually:
+### 4. Download Data & Run Pipeline
+Since raw data files exceed 50MB, they are not committed to the repository.
 
-1. Download [311 Requests (2008–2024)](https://data.buffalony.gov/api/views/whkc-e5vr/rows.csv?accessType=DOWNLOAD) → save as `data/raw/311_requests_2008_2024.csv`
-2. Download [311 Requests (May 2024–Present)](https://data.buffalony.gov/api/views/3tj7-3tdz/rows.csv?accessType=DOWNLOAD) → save as `data/raw/311_requests_2024_present.csv`
-
-### 5. Run the pipeline
+**Option A: Automatic download (recommended)**
 ```bash
-# Step 1: Data collection & merging
-python src/data_collection.py
+python src/data_collection.py   # Downloads ~350MB from Buffalo Open Data Portal
+python src/data_cleaning.py     # Cleans data (creates 311_cleaned.csv)
+python src/eda.py               # Generates visualizations
+```
 
-# Step 2: Data cleaning
-python src/data_cleaning.py
+**Option B: Manual download**
+1. Download [311 Requests (2008–2024)](https://data.buffalony.gov/api/views/whkc-e5vr/rows.csv?accessType=DOWNLOAD)
+2. Save as `data/raw/buffalo_311_requests.csv`
+3. Run cleaning and EDA scripts as above
 
-# Step 3: Exploratory data analysis
-python src/eda.py
+### 5. Verify outputs
+```bash
+ls data/processed/    # Should contain 311_cleaned.csv
+ls outputs/           # Should contain 15+ PNG visualizations and CSV tables
 ```
 
 All cleaned data will be saved to `data/processed/`. EDA outputs (figures, tables) will be saved to `outputs/`.

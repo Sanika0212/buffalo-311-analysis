@@ -1,0 +1,4 @@
+,Test,Statistic,P-value,Significant (α=0.05)
+0,Response Time: Weekday vs Weekend,49576632.0,0.29973192165224205,False
+1,Type vs Status Independence,634.2504595558108,9.283903386405181e-131,True
+2,Response Time Normality,9117.23575427574,0.0,True

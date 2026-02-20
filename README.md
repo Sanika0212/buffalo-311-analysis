@@ -76,7 +76,10 @@ project-repo/
 ```
 
 ## Team Members
-<!-- Add your names here -->
+- **Vaishak** — [@Gustav-Proxi](https://github.com/Gustav-Proxi)
+- **Hariharaa** — [@Hariharaa13](https://github.com/Hariharaa13)
+- **Rohan Marar** — [@Rohan5manza](https://github.com/Rohan5manza)
+- **Sanika Najan** — [@Sanika0212](https://github.com/Sanika0212)
 
 ## Reproducibility
 This pipeline has been verified to run in a fresh Python environment on a teammate's machine. See requirements.txt for all dependencies.

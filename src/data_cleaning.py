@@ -294,6 +294,33 @@ def clean_11_handle_status_normalization(df):
 
     return df
 
+def clean_12_validate_zipcode(df):
+    """
+    Operation 12: Validate zipcode format (5 digits).
+    WHY: ZIP codes can be missing, non-numeric, or malformed, which breaks grouping
+         and neighborhood-level comparisons.
+    HOW: Keep only 5-digit values; set invalid entries to NaN.
+    """
+    zip_col = next((c for c in df.columns if "zip" in c.lower()), None)
+    if not zip_col:
+        print("  [Zip validation] No zipcode column found.")
+        return df
+
+    before_invalid = df[zip_col].isna().sum()
+
+    s = df[zip_col].astype(str).str.strip()
+    # Convert common bad values to NA
+    s = s.replace({"nan": pd.NA, "None": pd.NA, "": pd.NA})
+    invalid = ~s.str.match(r"^\d{5}$", na=False)
+
+    invalid_count = int(invalid.sum())
+    df.loc[invalid, zip_col] = pd.NA
+
+    after_invalid = df[zip_col].isna().sum()
+    print(f"  [Zip validation] Column '{zip_col}': invalid set to NA = {invalid_count:,} | NA before={before_invalid:,}, after={after_invalid:,}")
+    return df
+
+
 
 def main():
     print("=" * 60)
@@ -316,6 +343,8 @@ def main():
     df = clean_09_standardize_location(df)
     df = clean_10_remove_test_records(df)
     df = clean_11_handle_status_normalization(df)
+    df = clean_12_validate_zipcode(df)
+
 
     print(f"\n── Cleaning Summary ──")
     print(f"  Initial rows:  {initial_rows:,}")

@@ -377,7 +377,7 @@ def main():
     df = clean_12_validate_zipcode(df)
     df = clean_13_remove_duplicate_case_reference(df)
     df = clean_14_remove_duplicate_case_reference(df)
-    
+
     # ── Generate neighborhood summary ──
 if "Neighborhood" in df.columns:
     summary = (
@@ -397,6 +397,18 @@ if "Neighborhood" in df.columns:
     print(f"  Final rows:    {len(df):,}")
     print(f"  Rows removed:  {initial_rows - len(df):,} ({(initial_rows - len(df))/initial_rows*100:.1f}%)")
     print(f"  Columns:       {len(df.columns)}")
+    
+    # ── Basic Data Quality Checks ──
+print("\nRunning data quality checks...")
+
+if df.duplicated().sum() > 0:
+    print("Warning: Exact duplicates still present.")
+else:
+    print("✓ No exact duplicate rows remaining.")
+
+if "response_time_hours" in df.columns:
+    negative_rt = (df["response_time_hours"] < 0).sum()
+    print(f"✓ Negative response times remaining: {negative_rt}")
 
     # Save
     os.makedirs(PROCESSED_DIR, exist_ok=True)

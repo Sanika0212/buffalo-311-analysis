@@ -1,0 +1,208 @@
+,Type,count
+0,Housing Violations (Req_Serv),64324
+1,Totes Replace (Req_Serv),50292
+2,Pot Hole (Req_Serv),24822
+3,Garbage Missed Pick Up (Req_Serv),24547
+4,Parking Issues (Req_Serv),16421
+5,Rodents (Req_Serv),16386
+6,Police Issue (Req_Serv),15411
+7,Streetlights (Req_Serv),12840
+8,Missed Pickup 2_Piece Large Trash (Req_Serv),11972
+9,Recycling Missed Pick Up (Req_Serv),11351
+10,Street Snow Plowing (Req_Serv),11215
+11,Quality Of Life Issue (Req_Serv),9690
+12,Pw Vacant Lot (Req_Serv),9641
+13,Pest (Req_Serv),9518
+14,Recycling Tote Replace (Req_Serv),9326
+15,Totes Combo (Req_Serv),8885
+16,Leaves / Lawn Debris (Req_Serv),8663
+17,Sidewalks (Req_Serv),8633
+18,Pick And Pay (Req_Serv),7837
+19,Animals (Req_Serv),6861
+20,Tree Trimming Request (Req_Serv),6635
+21,Tree Removal (Req_Serv),6110
+22,Trash Ordinance Violation (Req_Serv),5778
+23,Pvb Single Meter (Req_Serv),5262
+24,Sewer (Req_Serv),4574
+25,Paving (Req_Serv),4461
+26,Recycling Tote Deliver (Req_Serv),4069
+27,Totes Deliver (Req_Serv),4048
+28,Totes Audit (Req_Serv),3887
+29,Sign Maintenance (Req_Serv),3786
+30,Dead Animal Removal (Req_Serv),3616
+31,Sign Hazards (Req_Serv),3394
+32,Cave In (Req_Serv),3257
+33,Totes Pickup (Req_Serv),3201
+34,Sweeper (Req_Serv),3110
+35,Bulk Trash (Req_Serv),2778
+36,Illegal Dumping Curb (Req_Serv),2700
+37,Snow Removal Inspection (Req_Serv),2686
+38,Excess Trash (Req_Serv),2645
+39,Fallen Tree Blocking Row (Req_Serv),2504
+40,Recycling - Escalated Questions (Req_Serv),2300
+41,Abandoned Vehicles (Req_Serv),2055
+42,Street Salting (Req_Serv),2026
+43,Bmha Issue (Req_Serv),1894
+44,Signal Out Or Flashing (Req_Serv),1856
+45,Recycling Tote Combo (Req_Serv),1828
+46,City Parks (Req_Serv),1736
+47,Water Issue (Req_Serv),1722
+48,Pvb Pay Station (Req_Serv),1720
+49,Pw Ongoing Construction (Req_Serv),1714
+50,Totes Abandon Pickup (Req_Serv),1669
+51,Street Snow Plowing Issue (Req_Serv),1660
+52,Tree Other (Req_Serv),1656
+53,Buffalo Traffic Violations (Req_Serv),1644
+54,User Fee (Req_Serv),1634
+55,Fallen Tree Inspection (Req_Serv),1576
+56,Damaged Street Light Pole (Req_Serv),1452
+57,Illegal Dumping Street (Req_Serv),1436
+58,Right Of Way Issue (Req_Serv),1391
+59,Street Flooding (Req_Serv),1337
+60,Pavement Marking Lines (Req_Serv),1316
+61,Damage From Street Worker (Req_Serv),1289
+62,Boarding Request (Req_Serv),1212
+63,Tree Planting Request (Req_Serv),1202
+64,Qrt Other Issue (Req_Serv),1201
+65,Basement Flooding (Req_Serv),1156
+66,Taxation Issue (Req_Serv),1096
+67,Other Hole In Road (Req_Serv),1082
+68,Curbs (Req_Serv),1006
+69,Fire Hydrant Issue (Req_Serv),966
+70,Pw Neighborhood Traffic Calming (Req_Serv),923
+71,Signal Other Issue (Req_Serv),886
+72,Foil Records Police Dept (Req_Serv),852
+73,Water Tested (Req_Serv),848
+74,Inrem Real Estate (Req_Serv),845
+75,Water_Billing_Meter (Req_Serv),763
+76,Electrical Issue (Req_Serv),759
+77,Stump Removal (Req_Serv),749
+78,City Clerk Issue (Req_Serv),708
+79,Signal Timing Issue City (Req_Serv),689
+80,Fair Housing Issue (Req_Serv),553
+81,Pvb School-Zone Camera Citations (Req_Serv),532
+82,Recycling Tote Abandon Pickup (Req_Serv),524
+83,Electronic Waste (Req_Serv),508
+84,Engineering Operational (Req_Serv),471
+85,Fire (Req_Serv),455
+86,Illegal Dumping (Req_Serv),439
+87,Basketball Hoop In Row (Req_Serv),435
+88,Recycling Tote Pickup (Req_Serv),427
+89,Open311 Housing,412
+90,Vehicle Blocking Snow Plow (Req_Serv),392
+91,Save Our Streets Program (Req_Serv),385
+92,Foil Records Edpis (Req_Serv),375
+93,Illegal Dumping Privateproperty (Req_Serv),369
+94,Neighborhood Cleanup (Req_Serv),362
+95,Olmsted Parks (Req_Serv),351
+96,Graffiti Private Property (Req_Serv),345
+97,Lead Paint Inspection (Req_Serv),317
+98,Foil Records City Clerk (Req_Serv),309
+99,Foil Records Fire Dept (Req_Serv),297
+100,Christmas Tree (Req_Serv),296
+101,Abandoned Vehicle Inspection (Req_Serv),287
+102,City Property (Req_Serv),276
+103,Other Adjudication Issue (Req_Serv),270
+104,Tree Trimming Quality Issue (Req_Serv),269
+105,Pvb Mobile App Issue,257
+106,Tree Removal Quality Issue (Req_Serv),253
+107,Pools And Splashpads (Req_Serv),214
+108,Good Neighbor (Req_Serv),210
+109,Curb - Metal Protruding (Req_Serv),202
+110,Osp Illegal Dumping (Req_Serv),199
+111,Bridge Issue (Req_Serv),197
+112,Rain Barrels (Req_Serv),195
+113,Pw Missing Manhole Cover (Req_Serv),184
+114,Rental Registration (Req_Serv),180
+115,Dog License Issue (Req_Serv),165
+116,Damage From Snow Removal (Req_Serv),163
+117,Fridge (Req_Serv),151
+118,Qrt Snow Removal (Req_Serv),150
+119,Qrt Illegal Dumping On Viaduct (Req_Serv),148
+120,Foil Records Assessment & Taxation (Req_Serv),135
+121,Bfd Snow On Hydrant (Req_Serv),130
+122,Park Garbage Pickup (Req_Serv),122
+123,Assessment Issue (Req_Serv),122
+124,Pest_Private Trap,118
+125,Bike Rack (Req_Serv),118
+126,Osp Other Issue (Req_Serv),111
+127,Chicken Coop (Req_Serv),103
+128,Great American Clean-Up (Req_Serv),102
+129,Building Maintenance (Req_Serv),91
+130,Private Property (Req_Serv),76
+131,Tree Removal Per Inspector (Req_Serv),70
+132,Waterfront Issues (Req_Serv),68
+133,Snow Removal Bus Stop/Shelter (Req_Serv),60
+134,Totes Report Of Removed Broken Tote (Req_Serv),58
+135,City Park Tree Issue (Req_Serv),58
+136,Foil Records Real Estate (Req_Serv),55
+137,Sneakers Hanging (Req_Serv),54
+138,Foil Records Law Dept (Req_Serv),53
+139,Foil Records Admfinance_Policy_Urbanaff (Req_Serv),51
+140,Cityhall_Citycourt Maintenance (Req_Serv),51
+141,Pvb Mobile App Ticket,50
+142,Stump Removal Quality Issue (Req_Serv),46
+143,Foil Records Planning Board (Req_Serv),43
+144,Signal Issue Dot (Req_Serv),41
+145,Recreation Center (Req_Serv),39
+146,Foil Records Citizens Services (Req_Serv),32
+147,Cbo (Req_Serv),30
+148,Open311 Graffiti,29
+149,Obscene Private Property (Req_Serv),29
+150,Special Event Totes (Req_Serv),27
+151,Foil Records Parking (Req_Serv),26
+152,Pw Traffic (Req_Serv),26
+153,Foil Records Division Of Purchase (Req_Serv),26
+154,2020 Reassessment,26
+155,Obscene City Property (Req_Serv),24
+156,Foil Records Strategic Planning (Req_Serv),23
+157,Pw Engineering (Req_Serv),23
+158,Telecommunications (Req_Serv),21
+159,Foil Records Traffic Violations (Req_Serv),20
+160,Foil Records Human Resources (Req_Serv),18
+161,Foil Records Adjudication (Req_Serv),15
+162,Fairhsg Other (Req_Serv),15
+163,Bfd Fire Prevention (Req_Serv),14
+164,Compensation & Benefits (Req_Serv),13
+165,Other (Req_Serv),11
+166,Obscene Pw Traffic (Req_Serv),11
+167,Youth Bureau Issue (Req_Serv),11
+168,Tree Removal Challenge (Req_Serv),10
+169,Parks City (Req_Serv),10
+170,Obscene Pw Engineering (Req_Serv),10
+171,Tree Planting Quality Issue (Req_Serv),10
+172,Snow Removal (Req_Serv),9
+173,Water (Req_Serv),9
+174,Foil Records Civil Service (Req_Serv),9
+175,Obscene Other (Req_Serv),8
+176,Foil Records Community Srvs & Recprog (Req_Serv),8
+177,Foil Records Board Of Ethics (Req_Serv),7
+178,Small Cell (Req_Serv),7
+179,Thrive Work Development (Req_Serv),7
+180,Snow-Bank Removal (Req_Serv),6
+181,Parking Meter Issue (Req_Serv),5
+182,Foil Records Audit Control (Req_Serv),4
+183,Obscene Parks City (Req_Serv),4
+184,Scrap_It Curbside (Req_Serv),3
+185,Recycling Bin Pickup (Req_Serv),3
+186,Foil Records Compensation And Benefits (Req_Serv),3
+187,Security Deposit (Req_Serv),2
+188,Nys New Americans (Req_Serv),2
+189,Open311 App Issues (Req_Serv),2
+190,Tele-Engagement Strategic Planning (Req_Serv),2
+191,Erie Basin Marina (Req_Serv),2
+192,Recycling Bin Delivery (Req_Serv),1
+193,Tele-Engagement Citizen Services (Req_Serv),1
+194,Tele-Engagement Board Of Block Clubs (Req_Serv),1
+195,Tele-Engagement Community Services (Req_Serv),1
+196,Obscene Schools (Req_Serv),1
+197,Parks Olmsted (Req_Serv),1
+198,Reopen Buffalo (Req_Serv),1
+199,Tele-Engagement Betc (Req_Serv),1
+200,Obscene Parks Olmsted (Req_Serv),1
+201,Foil Records Office Of The Mayor (Req_Serv),1
+202,Tele-Engagement Police (Req_Serv),1
+203,Foil Records Preservation Board (Req_Serv),1
+204,Qrt Vacant Lot (Req_Serv),1
+205,Test2,1
+206,Housing Or Building Violations(Exterior),1

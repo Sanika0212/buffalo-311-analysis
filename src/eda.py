@@ -11,9 +11,22 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from eda_core import load_data, OUTPUT_DIR
-from eda_temporal import eda_temporal_trends, eda_yoy_comparison
-from eda_categorical import eda_request_types, eda_status_analysis, eda_department_analysis
-from eda_geographic import eda_geographic, eda_response_time, eda_zipcode
+from eda_temporal import eda_temporal_trends, eda_yoy_comparison, eda_seasonal_heatmap, eda_weekday_weekend
+from eda_categorical import (
+    eda_request_types,
+    eda_status_analysis,
+    eda_department_analysis,
+    eda_response_time_by_type,
+    eda_top_growing_types,
+)
+from eda_geographic import (
+    eda_geographic,
+    eda_response_time,
+    eda_zipcode,
+    eda_neighborhood_map,
+    eda_council_district_analysis,
+    eda_police_district_by_type,
+)
 
 
 def main():
@@ -27,14 +40,21 @@ def main():
     # Temporal analysis
     eda_temporal_trends(df)
     eda_yoy_comparison(df)
+    eda_seasonal_heatmap(df)
+    eda_weekday_weekend(df)
 
     # Categorical analysis
     eda_request_types(df)
     eda_status_analysis(df)
     eda_department_analysis(df)
+    eda_response_time_by_type(df)
+    eda_top_growing_types(df)
 
     # Geographic & response time
     eda_geographic(df)
+    eda_neighborhood_map(df)
+    eda_council_district_analysis(df)
+    eda_police_district_by_type(df)
     eda_response_time(df)
     eda_zipcode(df)
 

@@ -377,7 +377,7 @@ def main():
     df = clean_12_validate_zipcode(df)
     df = clean_13_remove_duplicate_case_reference(df)
     df = clean_14_remove_duplicate_case_reference(df)
-    
+
     # ── Export yearly request summary ──
 if "year" in df.columns:
     yearly_summary = (
@@ -393,6 +393,24 @@ if "year" in df.columns:
     print(f"  [Export] Saved yearly request summary to: {yearly_path}")
 else:
     print("  [Export] 'year' column not found. Skipping yearly summary export.")
+    
+    # ── Export request type summary ──
+type_col = next((c for c in df.columns if "type" in c.lower()), None)
+
+if type_col:
+    type_summary = (
+        df[type_col]
+        .value_counts()
+        .reset_index()
+        .rename(columns={"index": "Request_Type", type_col: "Request_Count"})
+    )
+
+    type_path = os.path.join(PROCESSED_DIR, "request_type_summary.csv")
+    type_summary.to_csv(type_path, index=False)
+
+    print(f"  [Export] Saved request type summary to: {type_path}")
+else:
+    print("  [Export] No request type column found. Skipping request type summary.")
 
     # ── Generate neighborhood summary ──
 if "Neighborhood" in df.columns:

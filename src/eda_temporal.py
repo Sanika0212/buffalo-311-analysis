@@ -6,7 +6,8 @@ Temporal analysis functions for EDA.
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-from eda_core import COLORS, save_figure
+import seaborn as sns
+from eda_core import COLORS, save_figure, save_table
 
 
 def eda_temporal_trends(df):
@@ -86,3 +87,74 @@ def eda_yoy_comparison(df):
     ax.set_title('Annual Volume')
 
     save_figure(fig, 'eda_yoy_comparison')
+
+
+def eda_seasonal_heatmap(df):
+    """Seasonal heatmap (month × year)."""
+    print("\n── SEASONAL HEATMAP ──")
+
+    if 'year' not in df.columns or 'month' not in df.columns:
+        print("  Missing year/month columns.")
+        return
+
+    pivot = (
+        df.groupby(['year', 'month'])
+        .size()
+        .unstack(fill_value=0)
+        .sort_index()
+    )
+
+    fig, ax = plt.subplots(figsize=(12, 8))
+    sns.heatmap(pivot, cmap="YlOrRd", ax=ax)
+    ax.set_title('Seasonal Heatmap: Requests by Month and Year')
+    ax.set_xlabel('Month')
+    ax.set_ylabel('Year')
+
+    save_figure(fig, 'eda_seasonal_heatmap')
+    save_table(pivot, 'eda_seasonal_heatmap_table')
+    return pivot
+
+
+def eda_weekday_weekend(df):
+    """Compare weekday vs weekend volume and response times."""
+    print("\n── WEEKDAY VS WEEKEND ──")
+
+    if 'day_of_week' not in df.columns:
+        print("  Missing day_of_week column.")
+        return
+
+    weekend_days = {'Saturday', 'Sunday'}
+    df_tmp = df.copy()
+    df_tmp['is_weekend'] = df_tmp['day_of_week'].isin(weekend_days)
+
+    volume = df_tmp['is_weekend'].value_counts().rename(index={False: 'Weekday', True: 'Weekend'})
+    stats = pd.DataFrame({
+        'Request_Count': volume,
+    })
+
+    if 'response_time_hours' in df_tmp.columns:
+        df_tmp['response_time_days'] = df_tmp['response_time_hours'] / 24
+        median_rt = df_tmp.groupby('is_weekend')['response_time_days'].median().rename(index={False: 'Weekday', True: 'Weekend'})
+        mean_rt = df_tmp.groupby('is_weekend')['response_time_days'].mean().rename(index={False: 'Weekday', True: 'Weekend'})
+        stats['Median_Response_Days'] = median_rt
+        stats['Mean_Response_Days'] = mean_rt
+
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+    ax = axes[0]
+    ax.bar(stats.index.astype(str), stats['Request_Count'], color=[COLORS['primary'], COLORS['secondary']])
+    ax.set_title('Request Volume: Weekday vs Weekend')
+    ax.set_ylabel('Requests')
+
+    ax = axes[1]
+    if 'Median_Response_Days' in stats.columns:
+        ax.bar(stats.index.astype(str), stats['Median_Response_Days'], color=[COLORS['primary'], COLORS['secondary']])
+        ax.set_title('Median Response Time (Days)')
+        ax.set_ylabel('Days')
+    else:
+        ax.axis('off')
+        ax.text(0.5, 0.5, "Response time not available", ha='center', va='center')
+
+    save_figure(fig, 'eda_weekday_weekend')
+    save_table(stats, 'eda_weekday_weekend_summary')
+    return stats

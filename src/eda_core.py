@@ -74,3 +74,25 @@ def save_table(df, name):
     path = OUTPUT_DIR / f"{name}.csv"
     df.to_csv(path, index=True)
     print(f"  Saved: {path.name}")
+
+
+def find_column(df, keywords=None, exact=None):
+    """
+    Find a column by exact name match or by keyword containment.
+    keywords: list of lowercase fragments that must all appear in the column name.
+    exact: list of exact column names to check first.
+    """
+    if exact:
+        for col in exact:
+            if col in df.columns:
+                return col
+
+    if not keywords:
+        return None
+
+    for col in df.columns:
+        col_lc = col.lower().replace("_", " ")
+        if all(k in col_lc for k in keywords):
+            return col
+
+    return None

@@ -244,3 +244,12 @@ https://data.buffalony.gov/Quality-of-Life/311-Service-Requests-July-2008-May-20
    - Google Doc report link
 2. Google Doc shared with instructors (Commenter access)
 3. Invite instructor/grader/TA to GitHub repo
+
+## EDA Outputs Added
+- Seasonal heatmap (month × year): `eda_seasonal_heatmap.png`
+- Response time by request type (boxplot): `eda_response_time_by_type.png`
+- Neighborhood request density map: `eda_neighborhood_map.png`
+- Top 10 growing request types: `eda_top_growing_types.png`
+- Weekday vs weekend comparison: `eda_weekday_weekend.png`
+- Council district analysis: `eda_council_district_analysis.png`
+- Police district vs request type: `eda_police_district_by_type.png`

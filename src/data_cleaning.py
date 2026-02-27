@@ -377,6 +377,19 @@ def main():
     df = clean_12_validate_zipcode(df)
     df = clean_13_remove_duplicate_case_reference(df)
     df = clean_14_remove_duplicate_case_reference(df)
+    
+    # ── Generate neighborhood summary ──
+if "Neighborhood" in df.columns:
+    summary = (
+        df["Neighborhood"]
+        .value_counts()
+        .reset_index()
+        .rename(columns={"index": "Neighborhood", "Neighborhood": "Request_Count"})
+    )
+
+    summary_path = os.path.join(PROCESSED_DIR, "neighborhood_summary.csv")
+    summary.to_csv(summary_path, index=False)
+    print(f"Saved neighborhood summary to: {summary_path}")
 
 
     print(f"\n── Cleaning Summary ──")

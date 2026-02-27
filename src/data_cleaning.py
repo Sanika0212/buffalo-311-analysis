@@ -6,6 +6,7 @@ Implements 10+ distinct cleaning operations, each documented with rationale.
 
 import os
 import pandas as pd
+from pandas.api.types import is_datetime64_any_dtype, is_string_dtype
 import numpy as np
 from datetime import datetime
 
@@ -59,8 +60,10 @@ def clean_02_parse_datetime_columns(df):
                  ["date", "time", "created", "closed", "open", "updated"])]
 
     for col in date_cols:
-        if df[col].dtype == "object":
-            df[col] = pd.to_datetime(df[col], errors="coerce", infer_datetime_format=True)
+        if is_datetime64_any_dtype(df[col]):
+            continue
+        if df[col].dtype == "object" or is_string_dtype(df[col]):
+            df[col] = pd.to_datetime(df[col], errors="coerce")
             null_count = df[col].isna().sum()
             print(f"  [Parse dates] Converted '{col}' → datetime (unparseable: {null_count:,})")
 
@@ -94,9 +97,12 @@ def clean_04_standardize_text_columns(df):
          incorrect category counts.
     HOW: Strip whitespace and convert to title case for categorical text fields.
     """
-    text_cols = df.select_dtypes(include=["object"]).columns
+    text_cols = df.select_dtypes(include=["object", "string"]).columns
     for col in text_cols:
-        df[col] = df[col].str.strip()
+        # Skip non-string-like object columns (e.g., booleans)
+        if df[col].dtype == bool:
+            continue
+        df[col] = df[col].astype("string").str.strip()
         # Only title-case columns that look categorical (not free-text descriptions)
         unique_ratio = df[col].nunique() / len(df)
         if unique_ratio < 0.05:  # Low cardinality → likely categorical
@@ -379,52 +385,51 @@ def main():
     df = clean_14_remove_duplicate_case_reference(df)
 
     # ── Export yearly request summary ──
-if "year" in df.columns:
-    yearly_summary = (
-        df.groupby("year")
-          .size()
-          .reset_index(name="Request_Count")
-          .sort_values("year")
-    )
+    if "year" in df.columns:
+        yearly_summary = (
+            df.groupby("year")
+              .size()
+              .reset_index(name="Request_Count")
+              .sort_values("year")
+        )
 
-    yearly_path = os.path.join(PROCESSED_DIR, "yearly_request_summary.csv")
-    yearly_summary.to_csv(yearly_path, index=False)
+        yearly_path = os.path.join(PROCESSED_DIR, "yearly_request_summary.csv")
+        yearly_summary.to_csv(yearly_path, index=False)
 
-    print(f"  [Export] Saved yearly request summary to: {yearly_path}")
-else:
-    print("  [Export] 'year' column not found. Skipping yearly summary export.")
-    
+        print(f"  [Export] Saved yearly request summary to: {yearly_path}")
+    else:
+        print("  [Export] 'year' column not found. Skipping yearly summary export.")
+
     # ── Export request type summary ──
-type_col = next((c for c in df.columns if "type" in c.lower()), None)
+    type_col = next((c for c in df.columns if "type" in c.lower()), None)
 
-if type_col:
-    type_summary = (
-        df[type_col]
-        .value_counts()
-        .reset_index()
-        .rename(columns={"index": "Request_Type", type_col: "Request_Count"})
-    )
+    if type_col:
+        type_summary = (
+            df[type_col]
+            .value_counts()
+            .reset_index()
+            .rename(columns={"index": "Request_Type", type_col: "Request_Count"})
+        )
 
-    type_path = os.path.join(PROCESSED_DIR, "request_type_summary.csv")
-    type_summary.to_csv(type_path, index=False)
+        type_path = os.path.join(PROCESSED_DIR, "request_type_summary.csv")
+        type_summary.to_csv(type_path, index=False)
 
-    print(f"  [Export] Saved request type summary to: {type_path}")
-else:
-    print("  [Export] No request type column found. Skipping request type summary.")
+        print(f"  [Export] Saved request type summary to: {type_path}")
+    else:
+        print("  [Export] No request type column found. Skipping request type summary.")
 
     # ── Generate neighborhood summary ──
-if "Neighborhood" in df.columns:
-    summary = (
-        df["Neighborhood"]
-        .value_counts()
-        .reset_index()
-        .rename(columns={"index": "Neighborhood", "Neighborhood": "Request_Count"})
-    )
+    if "Neighborhood" in df.columns:
+        summary = (
+            df["Neighborhood"]
+            .value_counts()
+            .reset_index()
+            .rename(columns={"index": "Neighborhood", "Neighborhood": "Request_Count"})
+        )
 
-    summary_path = os.path.join(PROCESSED_DIR, "neighborhood_summary.csv")
-    summary.to_csv(summary_path, index=False)
-    print(f"Saved neighborhood summary to: {summary_path}")
-
+        summary_path = os.path.join(PROCESSED_DIR, "neighborhood_summary.csv")
+        summary.to_csv(summary_path, index=False)
+        print(f"Saved neighborhood summary to: {summary_path}")
 
     print(f"\n── Cleaning Summary ──")
     print(f"  Initial rows:  {initial_rows:,}")
@@ -433,18 +438,18 @@ if "Neighborhood" in df.columns:
     print(f"  Columns:       {len(df.columns)}")
 
     # ── Basic Data Quality Checks ──
-print("\nRunning data quality checks...")
+    print("\nRunning data quality checks...")
 
-if df.duplicated().sum() > 0:
-    print("Warning: Exact duplicates still present.")
-else:
-    print("✓ No exact duplicate rows remaining.")
+    if df.duplicated().sum() > 0:
+        print("Warning: Exact duplicates still present.")
+    else:
+        print("✓ No exact duplicate rows remaining.")
 
-if "response_time_hours" in df.columns:
-    negative_rt = (df["response_time_hours"] < 0).sum()
-    print(f"✓ Negative response times remaining: {negative_rt}")
+    if "response_time_hours" in df.columns:
+        negative_rt = (df["response_time_hours"] < 0).sum()
+        print(f"✓ Negative response times remaining: {negative_rt}")
 
-    # Save
+    # Save cleaned dataset
     os.makedirs(PROCESSED_DIR, exist_ok=True)
     df.to_csv(OUTPUT_FILE, index=False)
     print(f"\nSaved cleaned dataset to: {OUTPUT_FILE}")

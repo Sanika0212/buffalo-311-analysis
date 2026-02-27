@@ -377,6 +377,22 @@ def main():
     df = clean_12_validate_zipcode(df)
     df = clean_13_remove_duplicate_case_reference(df)
     df = clean_14_remove_duplicate_case_reference(df)
+    
+    # ── Export yearly request summary ──
+if "year" in df.columns:
+    yearly_summary = (
+        df.groupby("year")
+          .size()
+          .reset_index(name="Request_Count")
+          .sort_values("year")
+    )
+
+    yearly_path = os.path.join(PROCESSED_DIR, "yearly_request_summary.csv")
+    yearly_summary.to_csv(yearly_path, index=False)
+
+    print(f"  [Export] Saved yearly request summary to: {yearly_path}")
+else:
+    print("  [Export] 'year' column not found. Skipping yearly summary export.")
 
     # ── Generate neighborhood summary ──
 if "Neighborhood" in df.columns:
@@ -397,7 +413,7 @@ if "Neighborhood" in df.columns:
     print(f"  Final rows:    {len(df):,}")
     print(f"  Rows removed:  {initial_rows - len(df):,} ({(initial_rows - len(df))/initial_rows*100:.1f}%)")
     print(f"  Columns:       {len(df.columns)}")
-    
+
     # ── Basic Data Quality Checks ──
 print("\nRunning data quality checks...")
 

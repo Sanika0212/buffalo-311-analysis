@@ -1,0 +1,207 @@
+Type,median_response_days
+Tele-Engagement Betc (Req_Serv),0.0020833333333333333
+Tele-Engagement Community Services (Req_Serv),0.0020833333333333333
+Test2,0.0020833333333333333
+Tree Removal Per Inspector (Req_Serv),0.0020833333333333333
+Tele-Engagement Board Of Block Clubs (Req_Serv),0.0069444444444444415
+Rental Registration (Req_Serv),0.043055555555555555
+Waterfront Issues (Req_Serv),0.056597222222222215
+Parks Olmsted (Req_Serv),0.05694444444444444
+Damage From Snow Removal (Req_Serv),0.078125
+Compensation & Benefits (Req_Serv),0.07847222222222222
+Buffalo Traffic Violations (Req_Serv),0.09166666666666667
+Paving (Req_Serv),0.13645833333333332
+Illegal Dumping (Req_Serv),0.13645833333333332
+Obscene Parks City (Req_Serv),0.15138888888888888
+Parks City (Req_Serv),0.190625
+Pest_Private Trap,0.19444444444444445
+Sweeper (Req_Serv),0.20833333333333334
+Leaves / Lawn Debris (Req_Serv),0.20902777777777778
+Pw Vacant Lot (Req_Serv),0.21041666666666667
+Parking Issues (Req_Serv),0.21805555555555556
+Illegal Dumping Street (Req_Serv),0.2333333333333333
+Fridge (Req_Serv),0.23611111111111113
+Bulk Trash (Req_Serv),0.2423611111111111
+Vehicle Blocking Snow Plow (Req_Serv),0.2916666666666667
+Snow-Bank Removal (Req_Serv),0.35034722222222225
+Tele-Engagement Strategic Planning (Req_Serv),0.44583333333333336
+Dead Animal Removal (Req_Serv),0.5215277777777778
+Foil Records Traffic Violations (Req_Serv),0.5663194444444445
+Street Salting (Req_Serv),0.5961805555555556
+Basketball Hoop In Row (Req_Serv),0.6729166666666666
+Christmas Tree (Req_Serv),0.7374999999999999
+Abandoned Vehicles (Req_Serv),0.7381944444444444
+Obscene Parks Olmsted (Req_Serv),0.7388888888888889
+Police Issue (Req_Serv),0.7576388888888891
+Snow Removal (Req_Serv),0.7819444444444444
+Quality Of Life Issue (Req_Serv),0.8076388888888889
+Tele-Engagement Police (Req_Serv),0.8284722222222222
+Illegal Dumping Curb (Req_Serv),0.8555555555555556
+Neighborhood Cleanup (Req_Serv),0.8777777777777777
+Garbage Missed Pick Up (Req_Serv),0.8875000000000001
+Pvb Pay Station (Req_Serv),0.8888888888888888
+Parking Meter Issue (Req_Serv),0.9229166666666666
+Pvb Single Meter (Req_Serv),0.9381944444444444
+Abandoned Vehicle Inspection (Req_Serv),0.9395833333333333
+Pvb Mobile App Ticket,0.9479166666666667
+Excess Trash (Req_Serv),0.9871527777777778
+Pvb School-Zone Camera Citations (Req_Serv),0.9909722222222221
+Pvb Mobile App Issue,1.0552083333333333
+Open311 App Issues (Req_Serv),1.0847222222222224
+Animals (Req_Serv),1.109375
+Foil Records City Clerk (Req_Serv),1.2423611111111112
+Bridge Issue (Req_Serv),1.2756944444444445
+Damage From Street Worker (Req_Serv),1.3829861111111112
+Special Event Totes (Req_Serv),1.465625
+Fallen Tree Blocking Row (Req_Serv),1.7069444444444446
+Pot Hole (Req_Serv),1.7090277777777778
+Tree Planting Quality Issue (Req_Serv),1.8288194444444443
+Missed Pickup 2_Piece Large Trash (Req_Serv),1.8305555555555555
+Tree Planting Request (Req_Serv),1.8708333333333333
+Curb - Metal Protruding (Req_Serv),1.9055555555555554
+Obscene Schools (Req_Serv),1.9145833333333335
+Fairhsg Other (Req_Serv),2.015277777777778
+Fallen Tree Inspection (Req_Serv),2.022222222222222
+Trash Ordinance Violation (Req_Serv),2.0875
+Stump Removal (Req_Serv),2.1642361111111112
+Basement Flooding (Req_Serv),2.194444444444444
+Recycling Missed Pick Up (Req_Serv),2.2666666666666666
+Tree Removal Challenge (Req_Serv),2.349652777777778
+Pools And Splashpads (Req_Serv),2.7597222222222224
+Tree Removal (Req_Serv),2.8725694444444443
+Sewer (Req_Serv),2.904166666666667
+Pw Missing Manhole Cover (Req_Serv),2.908333333333333
+Street Flooding (Req_Serv),2.986458333333333
+Tree Trimming Quality Issue (Req_Serv),3.0
+Other Hole In Road (Req_Serv),3.0611111111111113
+Tree Other (Req_Serv),3.070138888888889
+Street Snow Plowing (Req_Serv),3.2965277777777775
+Tree Trimming Request (Req_Serv),3.3027777777777776
+Stump Removal Quality Issue (Req_Serv),3.3197916666666663
+Tree Removal Quality Issue (Req_Serv),3.4274305555555555
+Water Issue (Req_Serv),3.6930555555555555
+Electronic Waste (Req_Serv),3.9430555555555555
+Street Snow Plowing Issue (Req_Serv),4.013888888888888
+Snow Removal Inspection (Req_Serv),4.027083333333334
+City Parks (Req_Serv),4.040625
+Fire Hydrant Issue (Req_Serv),4.051041666666666
+Obscene Pw Traffic (Req_Serv),4.170833333333333
+Taxation Issue (Req_Serv),4.207638888888888
+Osp Illegal Dumping (Req_Serv),4.2659722222222225
+Chicken Coop (Req_Serv),4.554861111111111
+Engineering Operational (Req_Serv),4.643750000000001
+Water_Billing_Meter (Req_Serv),4.688888888888888
+Fair Housing Issue (Req_Serv),4.757638888888889
+Right Of Way Issue (Req_Serv),4.89375
+Inrem Real Estate (Req_Serv),4.918055555555555
+Qrt Vacant Lot (Req_Serv),4.9437500000000005
+Park Garbage Pickup (Req_Serv),4.952083333333333
+User Fee (Req_Serv),5.149305555555555
+Water (Req_Serv),5.16875
+City Park Tree Issue (Req_Serv),5.2743055555555545
+Totes Abandon Pickup (Req_Serv),5.734722222222222
+Pick And Pay (Req_Serv),5.829166666666667
+Cave In (Req_Serv),5.8493055555555555
+Youth Bureau Issue (Req_Serv),5.853472222222222
+Obscene Private Property (Req_Serv),5.866666666666667
+Illegal Dumping Privateproperty (Req_Serv),5.883333333333333
+Qrt Snow Removal (Req_Serv),5.884027777777778
+Totes Report Of Removed Broken Tote (Req_Serv),5.915277777777778
+Totes Replace (Req_Serv),6.015972222222222
+Recycling - Escalated Questions (Req_Serv),6.136458333333334
+Bfd Snow On Hydrant (Req_Serv),6.802777777777778
+Boarding Request (Req_Serv),6.884375
+Olmsted Parks (Req_Serv),6.93888888888889
+Foil Records Board Of Ethics (Req_Serv),6.939583333333334
+Water Tested (Req_Serv),6.9684027777777775
+Lead Paint Inspection (Req_Serv),7.0249999999999995
+Assessment Issue (Req_Serv),7.093055555555555
+Open311 Housing,7.811111111111112
+Totes Deliver (Req_Serv),7.875694444444445
+Pw Ongoing Construction (Req_Serv),8.064583333333335
+Housing Violations (Req_Serv),9.868402777777778
+Good Neighbor (Req_Serv),9.987152777777778
+Fire (Req_Serv),9.99236111111111
+Totes Audit (Req_Serv),10.0
+Foil Records Citizens Services (Req_Serv),10.471527777777778
+Recycling Tote Abandon Pickup (Req_Serv),10.918055555555556
+Private Property (Req_Serv),10.964930555555554
+Foil Records Human Resources (Req_Serv),11.018055555555556
+Snow Removal Bus Stop/Shelter (Req_Serv),11.396180555555556
+Bmha Issue (Req_Serv),11.887847222222222
+Dog License Issue (Req_Serv),12.102083333333333
+Security Deposit (Req_Serv),12.503472222222221
+Graffiti Private Property (Req_Serv),12.572916666666666
+Totes Combo (Req_Serv),12.740972222222224
+Totes Pickup (Req_Serv),12.855902777777779
+Pw Engineering (Req_Serv),12.928472222222224
+Recycling Tote Deliver (Req_Serv),13.089583333333334
+Recycling Tote Replace (Req_Serv),13.174305555555556
+Foil Records Community Srvs & Recprog (Req_Serv),13.683333333333332
+Streetlights (Req_Serv),13.704166666666666
+Pest (Req_Serv),13.77361111111111
+Bfd Fire Prevention (Req_Serv),13.875
+Save Our Streets Program (Req_Serv),13.969444444444443
+Recycling Bin Delivery (Req_Serv),13.972916666666668
+Rain Barrels (Req_Serv),13.999305555555555
+Recycling Tote Combo (Req_Serv),14.008680555555554
+Recycling Tote Pickup (Req_Serv),14.684375
+Foil Records Fire Dept (Req_Serv),14.707638888888889
+Foil Records Edpis (Req_Serv),14.832638888888889
+Reopen Buffalo (Req_Serv),14.838888888888889
+Electrical Issue (Req_Serv),14.85
+Damaged Street Light Pole (Req_Serv),16.22673611111111
+Other Adjudication Issue (Req_Serv),16.23263888888889
+Cbo (Req_Serv),16.43923611111111
+Foil Records Real Estate (Req_Serv),16.756249999999998
+Other (Req_Serv),16.902083333333334
+City Clerk Issue (Req_Serv),17.45590277777778
+Erie Basin Marina (Req_Serv),17.86284722222222
+Building Maintenance (Req_Serv),17.968055555555555
+Foil Records Division Of Purchase (Req_Serv),19.117361111111112
+Pw Traffic (Req_Serv),19.42465277777778
+Cityhall_Citycourt Maintenance (Req_Serv),19.967708333333334
+Foil Records Compensation And Benefits (Req_Serv),20.27222222222222
+Rodents (Req_Serv),20.876736111111114
+Curbs (Req_Serv),22.021875
+Sidewalks (Req_Serv),22.18263888888889
+City Property (Req_Serv),22.73611111111111
+Foil Records Admfinance_Policy_Urbanaff (Req_Serv),24.563194444444445
+Great American Clean-Up (Req_Serv),25.31111111111111
+Recycling Bin Pickup (Req_Serv),25.915972222222223
+Telecommunications (Req_Serv),26.6125
+Foil Records Assessment & Taxation (Req_Serv),27.321527777777778
+Scrap_It Curbside (Req_Serv),27.873611111111114
+Obscene City Property (Req_Serv),28.296875
+Obscene Other (Req_Serv),28.938541666666666
+Recreation Center (Req_Serv),29.01388888888889
+Pw Neighborhood Traffic Calming (Req_Serv),31.146527777777777
+Osp Other Issue (Req_Serv),31.829166666666666
+Small Cell (Req_Serv),32.74583333333333
+Foil Records Parking (Req_Serv),34.25972222222222
+Qrt Other Issue (Req_Serv),34.79618055555556
+Open311 Graffiti,41.614583333333336
+Sign Maintenance (Req_Serv),42.02986111111112
+Foil Records Strategic Planning (Req_Serv),47.419444444444444
+Bike Rack (Req_Serv),50.047222222222224
+Qrt Illegal Dumping On Viaduct (Req_Serv),53.87291666666667
+Obscene Pw Engineering (Req_Serv),53.93958333333333
+Foil Records Office Of The Mayor (Req_Serv),56.848611111111104
+Foil Records Planning Board (Req_Serv),58.948611111111106
+Sneakers Hanging (Req_Serv),60.77222222222222
+Foil Records Civil Service (Req_Serv),63.705555555555556
+Sign Hazards (Req_Serv),66.03645833333333
+Foil Records Preservation Board (Req_Serv),70.98680555555556
+Pavement Marking Lines (Req_Serv),72.03645833333334
+Signal Other Issue (Req_Serv),77.77013888888888
+Thrive Work Development (Req_Serv),79.1173611111111
+Signal Timing Issue City (Req_Serv),82.85138888888889
+Signal Issue Dot (Req_Serv),84.92777777777779
+2020 Reassessment,87.59270833333332
+Foil Records Police Dept (Req_Serv),95.44027777777777
+Signal Out Or Flashing (Req_Serv),105.95555555555556
+Foil Records Law Dept (Req_Serv),129.47812499999998
+Nys New Americans (Req_Serv),262.365625
+Foil Records Adjudication (Req_Serv),268.60659722222215
+Tele-Engagement Citizen Services (Req_Serv),405.15763888888887
+Foil Records Audit Control (Req_Serv),685.879861111111

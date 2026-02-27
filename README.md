@@ -60,6 +60,16 @@ ls outputs/           # Should contain 15+ PNG visualizations and CSV tables
 
 All cleaned data will be saved to `data/processed/`. EDA outputs (figures, tables) will be saved to `outputs/`.
 
+## EDA Outputs (Phase 1)
+Key figures include:
+- Seasonal heatmap (month × year)
+- Response time by request type (boxplot)
+- Neighborhood request density map
+- Top 10 growing request types
+- Weekday vs weekend comparison
+- Council district analysis
+- Police district vs request type analysis
+
 ## Repository Structure
 ```
 project-repo/

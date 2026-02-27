@@ -297,9 +297,8 @@ def clean_11_handle_status_normalization(df):
 def clean_12_validate_zipcode(df):
     """
     Operation 12: Validate zipcode format (5 digits).
-    WHY: ZIP codes can be missing, non-numeric, or malformed, which breaks grouping
-         and neighborhood-level comparisons.
-    HOW: Keep only 5-digit values; set invalid entries to NaN.
+    WHY: ZIP codes can be missing, non-numeric, or malformed.
+    HOW: Keep only valid 5-digit ZIPs. Extract first 5 digits if ZIP+4.
     """
     zip_col = next((c for c in df.columns if "zip" in c.lower()), None)
     if not zip_col:
@@ -308,18 +307,50 @@ def clean_12_validate_zipcode(df):
 
     before_invalid = df[zip_col].isna().sum()
 
+    # Convert to string and clean
     s = df[zip_col].astype(str).str.strip()
-    # Convert common bad values to NA
-    s = s.replace({"nan": pd.NA, "None": pd.NA, "": pd.NA})
-    invalid = ~s.str.match(r"^\d{5}$", na=False)
 
+    # Extract first 5 digits (handles ZIP+4 like 14201-1234)
+    s = s.str.extract(r"(\d{5})", expand=False)
+
+    invalid = s.isna()
     invalid_count = int(invalid.sum())
+
     df.loc[invalid, zip_col] = pd.NA
+    df.loc[~invalid, zip_col] = s[~invalid]
 
     after_invalid = df[zip_col].isna().sum()
-    print(f"  [Zip validation] Column '{zip_col}': invalid set to NA = {invalid_count:,} | NA before={before_invalid:,}, after={after_invalid:,}")
+
+    print(f"  [Zip validation] Column '{zip_col}': invalid set to NA = {invalid_count:,} | "
+          f"NA before={before_invalid:,}, after={after_invalid:,}")
+
     return df
 
+def clean_13_remove_duplicate_case_reference(df):
+    case_col = next((c for c in df.columns if "case" in c.lower()), None)
+    if case_col:
+        before = len(df)
+        df = df.drop_duplicates(subset=[case_col], keep="first")
+        log_operation("Remove duplicate Case Reference", before, len(df))
+    return df
+
+def clean_14_remove_duplicate_case_reference(df):
+    """
+    Operation 14: Remove duplicates based on Case Reference ID.
+    WHY: Some records may share the same case ID due to system merges or updates.
+    HOW: Keep the first occurrence of each Case Reference.
+    """
+
+    case_col = next((c for c in df.columns if "case" in c.lower()), None)
+
+    if case_col:
+        before = len(df)
+        df = df.drop_duplicates(subset=[case_col])
+        log_operation("Remove duplicate Case Reference", before, len(df))
+    else:
+        print("  [Case Reference] No case reference column found.")
+
+    return df
 
 
 def main():
@@ -344,6 +375,8 @@ def main():
     df = clean_10_remove_test_records(df)
     df = clean_11_handle_status_normalization(df)
     df = clean_12_validate_zipcode(df)
+    df = clean_13_remove_duplicate_case_reference(df)
+    df = clean_14_remove_duplicate_case_reference(df)
 
 
     print(f"\n── Cleaning Summary ──")

@@ -10,8 +10,8 @@ from pathlib import Path
 # Add src to path for imports
 sys.path.insert(0, str(Path(__file__).parent))
 
-from eda_core import load_data, OUTPUT_DIR, run_statistical_tests
-from eda_temporal import eda_temporal_trends, eda_yoy_comparison, eda_seasonal_heatmap, eda_weekday_weekend, eda_time_series_decomposition
+from eda_core import load_data, OUTPUT_DIR, run_statistical_tests, add_high_level_categories
+from eda_temporal import eda_temporal_trends, eda_yoy_comparison, eda_seasonal_heatmap, eda_weekday_weekend, eda_time_series_decomposition, analyze_response_time_outliers, analyze_workload_variance
 from eda_categorical import (
     eda_request_types,
     eda_status_analysis,
@@ -43,6 +43,8 @@ def main():
     eda_seasonal_heatmap(df)
     eda_weekday_weekend(df)
     eda_time_series_decomposition(df)
+    analyze_response_time_outliers(df)
+    analyze_workload_variance(df)
 
     # Categorical analysis
     eda_request_types(df)
@@ -58,6 +60,9 @@ def main():
     eda_police_district_by_type(df)
     eda_response_time(df)
     eda_zipcode(df)
+
+    # High-level category mapping
+    df = add_high_level_categories(df)
 
     # Statistical tests
     run_statistical_tests(df)

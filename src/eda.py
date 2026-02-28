@@ -10,8 +10,8 @@ from pathlib import Path
 # Add src to path for imports
 sys.path.insert(0, str(Path(__file__).parent))
 
-from eda_core import load_data, OUTPUT_DIR
-from eda_temporal import eda_temporal_trends, eda_yoy_comparison, eda_seasonal_heatmap, eda_weekday_weekend
+from eda_core import load_data, OUTPUT_DIR, run_statistical_tests
+from eda_temporal import eda_temporal_trends, eda_yoy_comparison, eda_seasonal_heatmap, eda_weekday_weekend, eda_time_series_decomposition
 from eda_categorical import (
     eda_request_types,
     eda_status_analysis,
@@ -42,6 +42,7 @@ def main():
     eda_yoy_comparison(df)
     eda_seasonal_heatmap(df)
     eda_weekday_weekend(df)
+    eda_time_series_decomposition(df)
 
     # Categorical analysis
     eda_request_types(df)
@@ -57,6 +58,9 @@ def main():
     eda_police_district_by_type(df)
     eda_response_time(df)
     eda_zipcode(df)
+
+    # Statistical tests
+    run_statistical_tests(df)
 
     print("\n" + "="*60)
     print("EDA COMPLETE")

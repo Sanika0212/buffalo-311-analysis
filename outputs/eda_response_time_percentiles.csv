@@ -1,0 +1,7 @@
+Percentile,Response_Time_Hours,Description
+P50 (Median),116.78,Median response time
+P90,643.15,Threshold for potential bottlenecks (top 10%)
+P95,1034.83,Severe delays (top 5%)
+P99,3143.81,Extreme outliers (top 1%)
+Maximum,65113.2,Longest response time
+Mean,303.39,Average response time

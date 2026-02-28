@@ -1,3 +1,3 @@
 Test,Statistic,P_Value,Interpretation
-Chi-Square (Status vs Council District),9390.8658,0.0,Statistically significant (p < 0.05). Status and Council District are NOT independent. The distribution of request statuses varies significantly across council districts.
-Kruskal-Wallis H-Test (Response Time by Neighborhood),10784.8999,0.0,Statistically significant (p < 0.05). Response times differ significantly across neighborhoods. At least one neighborhood has a different median response time than others.
+Chi-Square (Status vs Council District),8676.8673,0.0,Statistically significant (p < 0.05). Status and Council District are NOT independent. The distribution of request statuses varies significantly across council districts.
+Kruskal-Wallis H-Test (Response Time by Neighborhood),7240.3882,0.0,Statistically significant (p < 0.05). Response times differ significantly across neighborhoods. At least one neighborhood has a different median response time than others.

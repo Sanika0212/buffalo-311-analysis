@@ -1,0 +1,11 @@
+,request_type,mean_monthly_volume,variance,std_dev,min_monthly,max_monthly,total_volume,num_months,cv,range,planning_recommendation
+0,Housing Violations (Req_Serv),824.68,157921.43,397.39,159,2975,157513,191,0.48,2816,Stable: Standard resource allocation
+1,Street Snow Plowing (Req_Serv),107.03,115388.23,339.69,0,2630,20442,137,3.17,2630,High: Requires flexible staffing
+2,Totes Replace (Req_Serv),653.63,42730.96,206.71,0,1106,124844,186,0.32,1106,Stable: Standard resource allocation
+3,Garbage Missed Pick Up (Req_Serv),271.84,25661.47,160.19,32,1046,51921,191,0.59,1014,Moderate: Plan for seasonal variation
+4,Pot Hole (Req_Serv),186.99,18330.11,135.39,15,644,35715,191,0.72,629,Moderate: Plan for seasonal variation
+5,Snow Removal Inspection (Req_Serv),47.26,16647.13,129.02,0,1320,9026,97,2.73,1320,High: Requires flexible staffing
+6,Pw Vacant Lot (Req_Serv),112.84,16193.62,127.25,0,657,21553,190,1.13,657,High: Requires flexible staffing
+7,Leaves / Lawn Debris (Req_Serv),89.34,15225.15,123.39,0,863,17063,185,1.38,863,High: Requires flexible staffing
+8,Totes Combo (Req_Serv),87.37,14007.53,118.35,0,1409,16688,186,1.35,1409,High: Requires flexible staffing
+9,Parking Issues (Req_Serv),172.8,10430.25,102.13,4,665,33004,191,0.59,661,Moderate: Plan for seasonal variation

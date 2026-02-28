@@ -7,6 +7,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
+from statsmodels.tsa.seasonal import seasonal_decompose
 from eda_core import COLORS, save_figure, save_table
 
 
@@ -158,3 +159,89 @@ def eda_weekday_weekend(df):
     save_figure(fig, 'eda_weekday_weekend')
     save_table(stats, 'eda_weekday_weekend_summary')
     return stats
+
+
+def eda_time_series_decomposition(df):
+    """Decompose time series into trend, seasonal, and residual components."""
+    print("\n── TIME SERIES DECOMPOSITION ──")
+
+    if 'year' not in df.columns or 'month' not in df.columns:
+        print("  Missing year/month columns for time series decomposition.")
+        return
+
+    # Aggregate data by month
+    df_monthly = (
+        df.groupby(['year', 'month'])
+        .size()
+        .reset_index(name='count')
+    )
+
+    # Create a proper datetime index
+    df_monthly['date'] = pd.to_datetime(
+        df_monthly['year'].astype(int).astype(str) + '-' +
+        df_monthly['month'].astype(int).astype(str) + '-01'
+    )
+    df_monthly = df_monthly.set_index('date').sort_index()
+    ts = df_monthly['count']
+
+    # Check if we have enough data points for decomposition
+    # seasonal_decompose requires at least 2 full periods (24 months for monthly data)
+    if len(ts) < 24:
+        print(f"  Insufficient data for decomposition: {len(ts)} months (need at least 24).")
+        return
+
+    print(f"  Time range: {ts.index.min().strftime('%Y-%m')} to {ts.index.max().strftime('%Y-%m')}")
+    print(f"  Total months: {len(ts)}")
+
+    # Perform seasonal decomposition (additive model)
+    try:
+        decomposition = seasonal_decompose(ts, model='additive', period=12)
+    except Exception as e:
+        print(f"  Decomposition failed: {e}")
+        return
+
+    # Plot the decomposition
+    fig, axes = plt.subplots(4, 1, figsize=(14, 12))
+
+    # Original series
+    ax = axes[0]
+    ax.plot(ts.index, ts.values, color=COLORS['primary'], linewidth=1.5)
+    ax.set_title('Original Time Series (Monthly 311 Requests)', fontsize=12)
+    ax.set_ylabel('Requests')
+    ax.grid(True, alpha=0.3)
+
+    # Trend component
+    ax = axes[1]
+    ax.plot(decomposition.trend.index, decomposition.trend.values,
+            color=COLORS['secondary'], linewidth=2)
+    ax.set_title('Trend Component', fontsize=12)
+    ax.set_ylabel('Trend')
+    ax.grid(True, alpha=0.3)
+
+    # Seasonal component
+    ax = axes[2]
+    ax.plot(decomposition.seasonal.index, decomposition.seasonal.values,
+            color=COLORS['primary'], linewidth=1.5)
+    ax.set_title('Seasonal Component (12-month cycle)', fontsize=12)
+    ax.set_ylabel('Seasonal')
+    ax.grid(True, alpha=0.3)
+
+    # Residual component
+    ax = axes[3]
+    ax.plot(decomposition.resid.index, decomposition.resid.values,
+            color='gray', linewidth=1, alpha=0.7)
+    ax.axhline(y=0, color='red', linestyle='--', linewidth=1)
+    ax.set_title('Residual Component', fontsize=12)
+    ax.set_ylabel('Residual')
+    ax.set_xlabel('Date')
+    ax.grid(True, alpha=0.3)
+
+    plt.tight_layout()
+    save_figure(fig, 'eda_time_series_decomposition')
+
+    # Print summary statistics
+    print(f"  Trend range: {decomposition.trend.min():.0f} - {decomposition.trend.max():.0f}")
+    print(f"  Seasonal amplitude: {decomposition.seasonal.max() - decomposition.seasonal.min():.0f}")
+    print(f"  Residual std: {decomposition.resid.std():.0f}")
+
+    return decomposition

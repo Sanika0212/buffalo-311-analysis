@@ -10,6 +10,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from pathlib import Path
+from scipy import stats
 
 warnings.filterwarnings('ignore')
 
@@ -96,3 +97,159 @@ def find_column(df, keywords=None, exact=None):
             return col
 
     return None
+
+
+def run_statistical_tests(df):
+    """
+    Perform statistical tests on the 311 service request data.
+
+    This function runs:
+    1. Chi-square test for independence between Status and Council District
+    2. Kruskal-Wallis H-test for response time differences across neighborhoods
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        The cleaned 311 dataset with columns including Status, Council District,
+        Neighborhood, and response time information.
+
+    Returns
+    -------
+    pandas.DataFrame
+        DataFrame containing test results with columns: Test, Statistic, P_Value, Interpretation
+
+    Notes
+    -----
+    Results are saved to 'eda_statistical_tests_interpreted.csv' in the outputs directory.
+    """
+    print("\n" + "="*60)
+    print("STATISTICAL TESTS")
+    print("="*60)
+
+    results = []
+    alpha = 0.05  # Significance level
+
+    # ── 1. Chi-Square Test: Status vs Council District ────────────────────────
+    print("\n1. Chi-Square Test: Status vs Council District")
+    print("-" * 50)
+
+    status_col = find_column(df, keywords=['status'], exact=['Status', 'status'])
+    district_col = find_column(df, keywords=['council', 'district'], exact=['Council District', 'council_district'])
+
+    if status_col and district_col:
+        # Create contingency table
+        contingency = pd.crosstab(df[status_col], df[district_col])
+
+        # Perform chi-square test
+        chi2, p_value_chi2, dof, expected = stats.chi2_contingency(contingency)
+
+        # Interpret results
+        if p_value_chi2 < alpha:
+            interpretation_chi2 = (
+                f"Statistically significant (p < {alpha}). "
+                f"Status and Council District are NOT independent. "
+                f"The distribution of request statuses varies significantly across council districts."
+            )
+        else:
+            interpretation_chi2 = (
+                f"Not statistically significant (p >= {alpha}). "
+                f"Status and Council District appear to be independent. "
+                f"No significant relationship detected between status and district."
+            )
+
+        print(f"  Chi-Square Statistic: {chi2:.4f}")
+        print(f"  Degrees of Freedom: {dof}")
+        print(f"  P-Value: {p_value_chi2:.4e}")
+        print(f"  Interpretation: {interpretation_chi2}")
+
+        results.append({
+            'Test': 'Chi-Square (Status vs Council District)',
+            'Statistic': round(chi2, 4),
+            'P_Value': p_value_chi2,
+            'Interpretation': interpretation_chi2
+        })
+    else:
+        print(f"  Skipped: Could not find required columns (Status: {status_col}, Council District: {district_col})")
+        results.append({
+            'Test': 'Chi-Square (Status vs Council District)',
+            'Statistic': None,
+            'P_Value': None,
+            'Interpretation': 'Skipped: Required columns not found'
+        })
+
+    # ── 2. Kruskal-Wallis H-Test: Response Time across Neighborhoods ──────────
+    print("\n2. Kruskal-Wallis H-Test: Response Time across Neighborhoods")
+    print("-" * 50)
+
+    neighborhood_col = find_column(df, keywords=['neighborhood'], exact=['Neighborhood', 'neighborhood'])
+    response_col = find_column(df, keywords=['response', 'time'], exact=['Response_Time_Days', 'response_time_days', 'Response Time Days'])
+
+    # Also check for alternative response time column names
+    if not response_col:
+        response_col = find_column(df, keywords=['days', 'resolve'], exact=['Days_to_Resolve', 'days_to_resolve'])
+
+    if neighborhood_col and response_col:
+        # Filter out missing values and get valid data
+        valid_data = df[[neighborhood_col, response_col]].dropna()
+
+        # Filter to neighborhoods with sufficient data (at least 30 observations)
+        neighborhood_counts = valid_data[neighborhood_col].value_counts()
+        valid_neighborhoods = neighborhood_counts[neighborhood_counts >= 30].index.tolist()
+        valid_data = valid_data[valid_data[neighborhood_col].isin(valid_neighborhoods)]
+
+        if len(valid_neighborhoods) >= 2:
+            # Group response times by neighborhood
+            groups = [group[response_col].values for name, group in valid_data.groupby(neighborhood_col)]
+
+            # Perform Kruskal-Wallis H-test
+            h_stat, p_value_kw = stats.kruskal(*groups)
+
+            # Interpret results
+            if p_value_kw < alpha:
+                interpretation_kw = (
+                    f"Statistically significant (p < {alpha}). "
+                    f"Response times differ significantly across neighborhoods. "
+                    f"At least one neighborhood has a different median response time than others."
+                )
+            else:
+                interpretation_kw = (
+                    f"Not statistically significant (p >= {alpha}). "
+                    f"No significant difference in response times across neighborhoods detected. "
+                    f"Median response times appear similar across neighborhoods."
+                )
+
+            print(f"  H-Statistic: {h_stat:.4f}")
+            print(f"  Number of Groups: {len(valid_neighborhoods)}")
+            print(f"  P-Value: {p_value_kw:.4e}")
+            print(f"  Interpretation: {interpretation_kw}")
+
+            results.append({
+                'Test': 'Kruskal-Wallis H-Test (Response Time by Neighborhood)',
+                'Statistic': round(h_stat, 4),
+                'P_Value': p_value_kw,
+                'Interpretation': interpretation_kw
+            })
+        else:
+            print(f"  Skipped: Not enough neighborhoods with sufficient data (found {len(valid_neighborhoods)})")
+            results.append({
+                'Test': 'Kruskal-Wallis H-Test (Response Time by Neighborhood)',
+                'Statistic': None,
+                'P_Value': None,
+                'Interpretation': f'Skipped: Not enough neighborhoods with >= 30 observations (found {len(valid_neighborhoods)})'
+            })
+    else:
+        print(f"  Skipped: Could not find required columns (Neighborhood: {neighborhood_col}, Response Time: {response_col})")
+        results.append({
+            'Test': 'Kruskal-Wallis H-Test (Response Time by Neighborhood)',
+            'Statistic': None,
+            'P_Value': None,
+            'Interpretation': 'Skipped: Required columns not found'
+        })
+
+    # ── Save Results ──────────────────────────────────────────────────────────
+    results_df = pd.DataFrame(results)
+    output_path = OUTPUT_DIR / "eda_statistical_tests_interpreted.csv"
+    results_df.to_csv(output_path, index=False)
+    print(f"\n  Saved: {output_path.name}")
+
+    return results_df

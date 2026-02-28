@@ -1,7 +1,7 @@
-Police District,Garbage Missed Pick Up (Req_Serv),Housing Violations (Req_Serv),Missed Pickup 2_Piece Large Trash (Req_Serv),Parking Issues (Req_Serv),Police Issue (Req_Serv),Pot Hole (Req_Serv),Recycling Missed Pick Up (Req_Serv),Rodents (Req_Serv),Streetlights (Req_Serv),Totes Replace (Req_Serv)
-District A,4071,10481,1791,2811,2253,4232,2259,3119,1982,8172
-District B,3405,7230,1470,3715,2021,3189,2009,1452,1490,5991
-District C,4957,13032,1996,1731,3054,4425,1733,3122,1709,8852
-District D,5292,14461,3279,4440,3140,7555,2497,3725,3031,12869
-District E,5570,17763,3241,1906,2205,3183,2243,4286,2175,13353
-Unknown,1252,1357,195,1818,2738,2238,610,682,2453,1055
+Police District,Garbage Missed Pick Up (Req_Serv),Housing Violations (Req_Serv),Parking Issues (Req_Serv),Police Issue (Req_Serv),Pot Hole (Req_Serv),Recycling Missed Pick Up (Req_Serv),Rodents (Req_Serv),Street Snow Plowing (Req_Serv),Streetlights (Req_Serv),Totes Replace (Req_Serv)
+District A,8720,26359,5820,5110,8325,6133,5695,5542,5576,21436
+District B,7608,19932,8167,5731,6867,5467,3493,3165,4720,15376
+District C,9956,34996,3418,7436,7712,4490,6371,4708,4928,22490
+District D,12424,38313,9864,8679,14750,7399,7915,6876,9106,33826
+District E,12013,43539,4006,5997,6389,5639,7473,5360,6473,33547
+Unknown,2470,3470,4484,5672,6024,1751,1397,3729,7656,1994

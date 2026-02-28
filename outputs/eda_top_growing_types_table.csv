@@ -1,23 +1,23 @@
 Type,percent_growth
 Street Snow Plowing Issue (Req_Serv),392.5925925925926
-Street Snow Plowing (Req_Serv),257.4468085106383
+Street Snow Plowing (Req_Serv),223.35164835164835
 Foil Records Edpis (Req_Serv),3.8461538461538463
 Pavement Marking Lines (Req_Serv),2.7777777777777777
-Street Salting (Req_Serv),1.9047619047619049
 Snow Removal Inspection (Req_Serv),-4.545454545454546
 Curbs (Req_Serv),-13.28125
+Street Salting (Req_Serv),-13.709677419354838
 Foil Records Fire Dept (Req_Serv),-16.417910447761194
 Signal Out Or Flashing (Req_Serv),-19.08713692946058
 Pvb Pay Station (Req_Serv),-22.22222222222222
 Signal Other Issue (Req_Serv),-25.742574257425744
-Parking Issues (Req_Serv),-26.545792654579266
 Foil Records City Clerk (Req_Serv),-33.33333333333333
 Foil Records Police Dept (Req_Serv),-33.9622641509434
+Parking Issues (Req_Serv),-36.36729762384213
 Signal Timing Issue City (Req_Serv),-37.80487804878049
 Bulk Trash (Req_Serv),-38.95582329317269
-Streetlights (Req_Serv),-40.174418604651166
-Garbage Missed Pick Up (Req_Serv),-42.00196270853778
 Bmha Issue (Req_Serv),-43.75
+Streetlights (Req_Serv),-44.468429573664324
+Garbage Missed Pick Up (Req_Serv),-44.59807827513475
 Sweeper (Req_Serv),-46.19164619164619
 Trash Ordinance Violation (Req_Serv),-47.48299319727891
 Excess Trash (Req_Serv),-47.82608695652174
@@ -37,11 +37,12 @@ Damage From Street Worker (Req_Serv),-56.25
 Sign Maintenance (Req_Serv),-56.32411067193676
 Sidewalks (Req_Serv),-56.6968781470292
 Recycling Tote Abandon Pickup (Req_Serv),-57.14285714285714
+Open311 Housing,-57.825567502986864
 Street Flooding (Req_Serv),-58.048780487804876
-Pot Hole (Req_Serv),-59.48905109489051
 Right Of Way Issue (Req_Serv),-60.54054054054055
 Missed Pickup 2_Piece Large Trash (Req_Serv),-62.928082191780824
 Recycling - Escalated Questions (Req_Serv),-63.576158940397356
+Pot Hole (Req_Serv),-63.63407258064516
 Dead Animal Removal (Req_Serv),-64.32337434094903
 Basement Flooding (Req_Serv),-64.32432432432432
 Illegal Dumping Street (Req_Serv),-64.75095785440614
@@ -53,25 +54,25 @@ Sign Hazards (Req_Serv),-66.7262969588551
 Paving (Req_Serv),-66.93037974683544
 Recycling Tote Pickup (Req_Serv),-67.79661016949152
 Totes Pickup (Req_Serv),-67.82006920415225
-Police Issue (Req_Serv),-67.89023521026371
 Totes Combo (Req_Serv),-68.52394916911045
 Illegal Dumping (Req_Serv),-69.49152542372882
 Housing Violations (Req_Serv),-70.28192371475953
 Recycling Tote Combo (Req_Serv),-70.6896551724138
-Quality Of Life Issue (Req_Serv),-71.42857142857143
 Cave In (Req_Serv),-71.42857142857143
+Quality Of Life Issue (Req_Serv),-71.42857142857143
 Tree Removal (Req_Serv),-71.45969498910677
 City Parks (Req_Serv),-72.42798353909465
 Totes Deliver (Req_Serv),-74.19354838709677
-Recycling Missed Pick Up (Req_Serv),-74.22029214370312
+Police Issue (Req_Serv),-74.42585766940742
+Recycling Missed Pick Up (Req_Serv),-75.27451722832261
 Electronic Waste (Req_Serv),-76.05633802816901
 Olmsted Parks (Req_Serv),-76.47058823529412
-Rodents (Req_Serv),-76.53253102670176
 Recycling Tote Deliver (Req_Serv),-76.77100494233937
 Fire (Req_Serv),-76.92307692307693
 Pw Vacant Lot (Req_Serv),-77.4872912127814
 Fallen Tree Blocking Row (Req_Serv),-77.80898876404494
 Buffalo Traffic Violations (Req_Serv),-77.9896013864818
+Rodents (Req_Serv),-78.01268498942918
 Totes Audit (Req_Serv),-78.37150127226464
 Pw Neighborhood Traffic Calming (Req_Serv),-80.35714285714286
 User Fee (Req_Serv),-81.75965665236052
@@ -82,8 +83,8 @@ Fallen Tree Inspection (Req_Serv),-82.42811501597444
 Basketball Hoop In Row (Req_Serv),-82.6086956521739
 Qrt Other Issue (Req_Serv),-82.62910798122066
 Leaves / Lawn Debris (Req_Serv),-83.73333333333333
-Pvb Single Meter (Req_Serv),-83.83838383838383
 Inrem Real Estate (Req_Serv),-84.0
+Pvb Single Meter (Req_Serv),-84.15841584158416
 Tree Trimming Request (Req_Serv),-84.85477178423237
 Electrical Issue (Req_Serv),-85.21739130434783
 Fair Housing Issue (Req_Serv),-88.29787234042553

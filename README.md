@@ -6,10 +6,28 @@ Analysis of Buffalo's 311 service request data (2008–present) to uncover patte
 **Course:** EAS 587 — Spring 2026  
 **Phase:** 1 — Data Acquisition, Cleaning & EDA
 
-## Research Questions
-1. How have 311 request volumes and types shifted over 16 years — and what drives those changes?
-2. Which neighborhoods experience the slowest response times, and do patterns correlate with demographics?
-3. Can we identify seasonal or recurring issues to help the city allocate resources proactively?
+## Research Questions & Key Findings
+
+### 1. How have 311 request volumes and types shifted over 16 years?
+- **Volume Trend:** Requests grew from ~60,000/year (2009-2013) to a peak of **99,548 in 2022**, then settled to ~83,000 in 2023
+- **Top Issues:** Housing Violations and Totes Replace remain consistently dominant; sanitation issues (garbage, snow) vary seasonally
+
+### 2. Which neighborhoods experience the slowest response times?
+| Slowest | Median Hours | Fastest | Median Hours |
+|---------|--------------|---------|--------------|
+| Schiller Park | 144.7 (~6 days) | Central | 58.6 (~2.4 days) |
+| Kensington-Bailey | 142.0 | Allentown | 94.7 |
+| Kenfield | 141.8 | Lower West Side | 94.6 |
+
+**Equity Finding:** Commercial/affluent areas receive service ~3x faster than East Side residential neighborhoods
+
+### 3. Can we identify seasonal patterns for proactive resource allocation?
+| Season | Peak Issues | Recommendation |
+|--------|-------------|----------------|
+| Winter (Jan) | Snow Plowing | Prep snow crews & tote logistics |
+| Spring (Apr) | Potholes | Staff pothole repair crews |
+| Summer (Jul) | Housing Violations, Garbage | Housing inspectors + sanitation |
+| Fall (Oct) | Streetlights | Lighting maintenance crews |
 
 ## Data Sources
 - **311 Service Requests (July 2008 – May 2024):** [Buffalo Open Data Portal](https://data.buffalony.gov/Quality-of-Life/311-Service-Requests/whkc-e5vr)
@@ -61,29 +79,53 @@ ls outputs/           # Should contain 15+ PNG visualizations and CSV tables
 All cleaned data will be saved to `data/processed/`. EDA outputs (figures, tables) will be saved to `outputs/`.
 
 ## EDA Outputs (Phase 1)
-Key figures include:
-- Seasonal heatmap (month × year)
-- Response time by request type (boxplot)
-- Neighborhood request density map
-- Top 10 growing request types
-- Weekday vs weekend comparison
-- Council district analysis
-- Police district vs request type analysis
+
+### Visualizations (20+ figures)
+| Category | Outputs |
+|----------|---------|
+| **Temporal** | Seasonal heatmap, YoY comparison, Weekday/weekend, Time series decomposition |
+| **Categorical** | Request types distribution, Status analysis, Department breakdown, Top growing types |
+| **Geographic** | Neighborhood map, Council district analysis, Police district heatmap, Zipcode analysis |
+| **Response Time** | Distribution analysis, By request type (boxplot), Outlier detection, Percentile breakdown |
+| **Statistical** | Chi-square (Status × District), Kruskal-Wallis (Response × Neighborhood) |
+| **Planning** | Workload variance analysis, High-level category mapping |
+
+### Data Quality
+- JSON quality report: `data/processed/cleaning_quality_report.json`
+- 17 cleaning operations with full audit trail
 
 ## Repository Structure
 ```
 project-repo/
 ├── README.md
 ├── requirements.txt
+├── TEAM_GUIDE.md             # Phase 1 deliverables checklist
 ├── data/
-│   ├── raw/                  # Original unmodified data (not committed — see download instructions)
-│   └── processed/            # Cleaned and processed data
+│   ├── raw/                  # Original data (not committed — see download)
+│   └── processed/
+│       ├── 311_cleaned.csv   # Cleaned dataset (1.1M rows)
+│       └── cleaning_quality_report.json  # Audit trail
 ├── src/
 │   ├── data_collection.py    # Data download and merging
-│   ├── data_cleaning.py      # Cleaning pipeline
-│   └── eda.py                # Exploratory data analysis
-└── outputs/                  # EDA figures and tables
+│   ├── data_cleaning.py      # 17 cleaning operations with tqdm progress
+│   ├── eda.py                # Main EDA orchestrator
+│   ├── eda_core.py           # Shared utilities, statistical tests
+│   ├── eda_temporal.py       # Time-based analysis
+│   ├── eda_categorical.py    # Type/status analysis
+│   └── eda_geographic.py     # Location/response time analysis
+└── outputs/                  # 30+ PNG figures and CSV tables
 ```
+
+## Key Statistics
+| Metric | Value |
+|--------|-------|
+| Total Records | 1,129,274 |
+| Date Range | July 2008 – May 2024 |
+| Request Types | 223 |
+| Neighborhoods | 36 |
+| Resolution Rate | 99.4% |
+| Median Response Time | 4.8 days |
+| Memory Optimized | 56% reduction via categorical dtypes |
 
 ## Team Members
 - **Vaishak** — [@Gustav-Proxi](https://github.com/Gustav-Proxi)

@@ -253,3 +253,144 @@ def run_statistical_tests(df):
     print(f"\n  Saved: {output_path.name}")
 
     return results_df
+
+
+def add_high_level_categories(df):
+    """
+    Map 311 request types to high-level categories and visualize distribution.
+
+    This function:
+    1. Creates a mapping of 311 request types to broader categories
+    2. Adds a 'Category_HighLevel' column to the dataframe
+    3. Creates a bar chart showing request counts by high-level category
+    4. Saves the figure as 'eda_highlevel_categories.png'
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        The 311 dataset with a request type column.
+
+    Returns
+    -------
+    pandas.DataFrame
+        The input dataframe with the new 'Category_HighLevel' column added.
+
+    Categories
+    ----------
+    - Infrastructure: potholes, street lights, sidewalks, traffic signals
+    - Sanitation: garbage, recycling, bulk pickup, illegal dumping
+    - Housing: housing violations, building permits, code enforcement
+    - Public Safety: abandoned vehicles, graffiti, noise complaints
+    - Utilities: water, sewer, drainage
+    - Other: everything else
+    """
+    print("\n── HIGH-LEVEL CATEGORY MAPPING ──")
+
+    # Find the request type column
+    type_col = find_column(df, exact=['Type', 'Request Type', 'Service Request Type'], keywords=['type'])
+    if not type_col:
+        print("  No request type column found.")
+        return df
+
+    # Define keyword patterns for each high-level category (case-insensitive matching)
+    category_keywords = {
+        'Infrastructure': [
+            'pothole', 'street light', 'streetlight', 'sidewalk', 'traffic signal',
+            'traffic light', 'road', 'pavement', 'curb', 'sign', 'crosswalk',
+            'intersection', 'street repair', 'street maintenance', 'bridge'
+        ],
+        'Sanitation': [
+            'garbage', 'trash', 'recycling', 'bulk pickup', 'bulk item',
+            'illegal dumping', 'litter', 'refuse', 'waste', 'debris',
+            'dead animal', 'rodent', 'rat', 'pest'
+        ],
+        'Housing': [
+            'housing', 'building permit', 'code enforcement', 'code violation',
+            'property', 'vacant', 'demolition', 'zoning', 'inspection',
+            'rental', 'landlord', 'tenant', 'residential'
+        ],
+        'Public Safety': [
+            'abandoned vehicle', 'graffiti', 'noise', 'complaint',
+            'safety', 'hazard', 'fire', 'police', 'crime', 'vandalism',
+            'illegal parking', 'parking violation'
+        ],
+        'Utilities': [
+            'water', 'sewer', 'drainage', 'drain', 'hydrant', 'flood',
+            'pipe', 'meter', 'utility', 'storm', 'catch basin'
+        ]
+    }
+
+    def categorize_type(request_type):
+        """Map a request type to a high-level category."""
+        if pd.isna(request_type):
+            return 'Other'
+
+        request_lower = str(request_type).lower()
+
+        for category, keywords in category_keywords.items():
+            for keyword in keywords:
+                if keyword in request_lower:
+                    return category
+
+        return 'Other'
+
+    # Apply the mapping
+    df['Category_HighLevel'] = df[type_col].apply(categorize_type)
+
+    # Get category counts
+    category_counts = df['Category_HighLevel'].value_counts()
+
+    # Print summary
+    print(f"  Mapped {len(df):,} requests to {len(category_counts)} high-level categories:")
+    for cat, count in category_counts.items():
+        pct = count / len(df) * 100
+        print(f"    {cat}: {count:,} ({pct:.1f}%)")
+
+    # Create visualization
+    fig, ax = plt.subplots(figsize=(10, 6))
+
+    # Define colors for each category
+    category_colors = {
+        'Infrastructure': '#2563EB',  # Blue
+        'Sanitation': '#10B981',      # Green
+        'Housing': '#F59E0B',         # Orange
+        'Public Safety': '#EF4444',   # Red
+        'Utilities': '#8B5CF6',       # Purple
+        'Other': '#6B7280'            # Gray
+    }
+
+    # Sort categories for consistent display (put 'Other' at the end)
+    category_order = ['Infrastructure', 'Sanitation', 'Housing', 'Public Safety', 'Utilities', 'Other']
+    sorted_counts = category_counts.reindex([c for c in category_order if c in category_counts.index])
+
+    colors = [category_colors.get(cat, '#6B7280') for cat in sorted_counts.index]
+
+    bars = ax.bar(range(len(sorted_counts)), sorted_counts.values, color=colors)
+
+    # Add value labels on bars
+    for i, (bar, count) in enumerate(zip(bars, sorted_counts.values)):
+        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + max(sorted_counts.values) * 0.01,
+                f'{count:,}', ha='center', va='bottom', fontsize=10, fontweight='bold')
+
+    ax.set_xticks(range(len(sorted_counts)))
+    ax.set_xticklabels(sorted_counts.index, rotation=30, ha='right', fontsize=11)
+    ax.set_xlabel('High-Level Category', fontsize=12)
+    ax.set_ylabel('Number of Requests', fontsize=12)
+    ax.set_title('311 Service Requests by High-Level Category', fontsize=14, fontweight='bold')
+
+    # Add percentage annotations
+    total = sorted_counts.sum()
+    for i, (cat, count) in enumerate(sorted_counts.items()):
+        pct = count / total * 100
+        ax.annotate(f'({pct:.1f}%)', xy=(i, count / 2),
+                    ha='center', va='center', fontsize=9, color='white', fontweight='bold')
+
+    save_figure(fig, 'eda_highlevel_categories')
+
+    # Save category mapping summary
+    summary_df = category_counts.reset_index()
+    summary_df.columns = ['Category_HighLevel', 'Count']
+    summary_df['Percentage'] = (summary_df['Count'] / summary_df['Count'].sum() * 100).round(2)
+    save_table(summary_df.set_index('Category_HighLevel'), 'eda_highlevel_categories')
+
+    return df

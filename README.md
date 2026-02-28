@@ -12,6 +12,9 @@ Analysis of Buffalo's 311 service request data (2008–present) to uncover patte
 - **Volume Trend:** Requests grew from ~60,000/year (2009-2013) to a peak of **99,548 in 2022**, then settled to ~83,000 in 2023
 - **Top Issues:** Housing Violations and Totes Replace remain consistently dominant; sanitation issues (garbage, snow) vary seasonally
 
+![Temporal Trends](outputs/eda_temporal_trends.png)
+![Top Request Types](outputs/eda_request_types.png)
+
 ### 2. Which neighborhoods experience the slowest response times?
 | Slowest | Median Hours | Fastest | Median Hours |
 |---------|--------------|---------|--------------|
@@ -21,6 +24,9 @@ Analysis of Buffalo's 311 service request data (2008–present) to uncover patte
 
 **Equity Finding:** Commercial/affluent areas receive service ~3x faster than East Side residential neighborhoods
 
+![Response Time Analysis](outputs/eda_response_time.png)
+![Neighborhood Map](outputs/eda_neighborhood_map.png)
+
 ### 3. Can we identify seasonal patterns for proactive resource allocation?
 | Season | Peak Issues | Recommendation |
 |--------|-------------|----------------|
@@ -28,6 +34,8 @@ Analysis of Buffalo's 311 service request data (2008–present) to uncover patte
 | Spring (Apr) | Potholes | Staff pothole repair crews |
 | Summer (Jul) | Housing Violations, Garbage | Housing inspectors + sanitation |
 | Fall (Oct) | Streetlights | Lighting maintenance crews |
+
+![Seasonal Heatmap](outputs/eda_seasonal_heatmap.png)
 
 ## Data Sources
 - **311 Service Requests (July 2008 – May 2024):** [Buffalo Open Data Portal](https://data.buffalony.gov/Quality-of-Life/311-Service-Requests/whkc-e5vr)
@@ -132,6 +140,20 @@ project-repo/
 - **Hariharaa** — [@Hariharaa13](https://github.com/Hariharaa13)
 - **Rohan Marar** — [@Rohan5manza](https://github.com/Rohan5manza)
 - **Sanika Najan** — [@Sanika0212](https://github.com/Sanika0212)
+
+## Sample Visualizations
+
+### Time Series Decomposition
+![Time Series Decomposition](outputs/eda_time_series_decomposition.png)
+
+### Council District Analysis
+![Council District](outputs/eda_council_district_analysis.png)
+
+### Year-over-Year Comparison
+![YoY Comparison](outputs/eda_yoy_comparison.png)
+
+### Response Time by Request Type
+![Response Time by Type](outputs/eda_response_time_by_type.png)
 
 ## Reproducibility
 This pipeline has been verified to run in a fresh Python environment on a teammate's machine. See requirements.txt for all dependencies.

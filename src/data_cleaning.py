@@ -5,10 +5,117 @@ Implements 10+ distinct cleaning operations, each documented with rationale.
 """
 
 import os
+import time
+import functools
 import pandas as pd
 from pandas.api.types import is_datetime64_any_dtype, is_string_dtype
 import numpy as np
 from datetime import datetime
+from tqdm import tqdm
+
+# ══════════════════════════════════════════════════════════════════════════════
+# DEAD ENDS & LESSONS LEARNED
+# ══════════════════════════════════════════════════════════════════════════════
+#
+# This section documents approaches that were attempted but ultimately abandoned,
+# along with the rationale for the final solutions. Included for reproducibility
+# and to help future maintainers avoid repeating unsuccessful experiments.
+#
+# 1. GEOCODING ISSUES (Initial Coordinates Problem)
+#    - Problem: 97% of latitude/longitude coordinates were either (0,0) or
+#      fell outside Buffalo's geographic bounds.
+#    - Attempted Solution: Tried to use the raw coordinates as-is for spatial
+#      analysis and mapping.
+#    - Why It Failed: The (0,0) coordinates are a common default/error value,
+#      and out-of-bounds points corrupted density maps and spatial aggregations.
+#    - Final Solution: Implemented bounding box validation (clean_09) that sets
+#      coordinates outside Buffalo's bounds (42.80-43.05 lat, -78.95 to -78.70 lon)
+#      to NaN. This reduced "valid" geocoded records but ensured spatial accuracy.
+#
+# 2. MISSING NEIGHBORHOOD DATA
+#    - Problem: 8.4% of records had "Unknown" or missing neighborhood values,
+#      limiting neighborhood-level analysis.
+#    - Attempted Solution: Tried reverse geocoding using lat/lon to fill in
+#      missing neighborhoods via external geocoding APIs.
+#    - Why It Failed: API rate limits (typically 1-2 requests/second for free
+#      tiers) made it impractical for ~50,000 records needing lookup. Would
+#      require 7-14 hours of continuous API calls and risk IP blocking.
+#    - Final Solution: Accepted the 8.4% unknown rate and documented it as a
+#      limitation. Analysis proceeds with available neighborhood data.
+#
+# 3. DUPLICATE DETECTION APPROACH
+#    - Problem: Needed to identify and remove duplicate service requests that
+#      weren't exact row matches (e.g., same issue reported with slight
+#      address variations).
+#    - Attempted Solution: Implemented fuzzy string matching on address fields
+#      using Levenshtein distance to find near-duplicate addresses.
+#    - Why It Failed: O(n^2) complexity made it computationally infeasible.
+#      With ~500,000 records, pairwise comparison would require 250 billion
+#      comparisons. Even with optimizations, estimated runtime was 10+ hours.
+#    - Final Solution: Switched to Case Reference ID deduplication (clean_13,
+#      clean_14). Each service request has a unique case ID; duplicates share
+#      the same ID. This is O(n) via hash-based grouping and runs in seconds.
+#
+# 4. DATE PARSING EDGE CASES
+#    - Problem: Date columns contained mixed formats that caused parsing
+#      failures and incorrect date interpretations.
+#    - Attempted Solution: Initially used strict date parsing with a single
+#      expected format (ISO 8601: YYYY-MM-DD).
+#    - Why It Failed: Some dates were in MM/DD/YYYY format (US standard),
+#      others in ISO format. Strict parsing either failed silently or
+#      misinterpreted dates (e.g., 01/02/2023 as Jan 2 vs Feb 1).
+#    - Final Solution: Used pandas' flexible pd.to_datetime() with
+#      errors="coerce" (clean_02), which automatically detects and handles
+#      multiple date formats. Unparseable dates become NaT (null) for review.
+#
+# ══════════════════════════════════════════════════════════════════════════════
+
+
+def timing_decorator(func):
+    """Decorator that prints execution time for a function."""
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start_time = time.time()
+        result = func(*args, **kwargs)
+        elapsed = time.time() - start_time
+        print(f"    [Time] {func.__name__}: {elapsed:.2f}s")
+        return result
+    return wrapper
+
+
+def convert_to_categorical(df, max_cardinality_ratio=0.05, max_unique=100):
+    """
+    Convert low-cardinality string columns to categorical dtype for memory savings.
+
+    Args:
+        df: DataFrame to optimize
+        max_cardinality_ratio: Max ratio of unique values to total rows (default 5%)
+        max_unique: Max absolute number of unique values to consider categorical
+
+    Returns:
+        DataFrame with optimized dtypes
+    """
+    memory_before = df.memory_usage(deep=True).sum() / 1024 / 1024  # MB
+    converted_cols = []
+
+    for col in df.select_dtypes(include=["object", "string"]).columns:
+        n_unique = df[col].nunique()
+        unique_ratio = n_unique / len(df) if len(df) > 0 else 1
+
+        if unique_ratio <= max_cardinality_ratio and n_unique <= max_unique:
+            df[col] = df[col].astype("category")
+            converted_cols.append((col, n_unique))
+
+    memory_after = df.memory_usage(deep=True).sum() / 1024 / 1024  # MB
+    memory_saved = memory_before - memory_after
+
+    if converted_cols:
+        print(f"  [Memory optimization] Converted {len(converted_cols)} columns to categorical:")
+        for col, n_unique in converted_cols:
+            print(f"    - {col} ({n_unique} unique values)")
+        print(f"  [Memory optimization] Memory: {memory_before:.1f}MB -> {memory_after:.1f}MB (saved {memory_saved:.1f}MB, {memory_saved/memory_before*100:.1f}%)")
+
+    return df
 
 # ── Paths ──────────────────────────────────────────────────────────────────────
 PROCESSED_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "processed")
@@ -359,30 +466,112 @@ def clean_14_remove_duplicate_case_reference(df):
     return df
 
 
+def clean_15_standardize_address(df):
+    """
+    Operation 15: Standardize address formatting in address-related columns.
+
+    WHY: Raw 311 data contains inconsistent address formats with abbreviated street
+         suffixes (St, Ave, Rd), irregular whitespace, and mixed casing. This
+         inconsistency hinders geocoding accuracy, makes address matching/deduplication
+         unreliable, and complicates spatial analysis. Standardizing addresses ensures
+         consistent formatting for downstream processing and reporting.
+
+    HOW:
+      1. Identify address columns by checking for keywords ("address", "street", "location")
+      2. Expand common street suffix abbreviations to full forms using regex word boundaries
+         (St -> Street, Ave -> Avenue, Rd -> Road, etc.)
+      3. Collapse multiple whitespace characters into single spaces and strip edges
+      4. Apply title case for proper capitalization (e.g., "123 MAIN STREET" -> "123 Main Street")
+    """
+    # Street suffix mappings: abbreviation -> full form
+    suffix_map = {
+        r'\bSt\b': 'Street',
+        r'\bAve\b': 'Avenue',
+        r'\bRd\b': 'Road',
+        r'\bBlvd\b': 'Boulevard',
+        r'\bDr\b': 'Drive',
+        r'\bLn\b': 'Lane',
+        r'\bCt\b': 'Court',
+        r'\bPl\b': 'Place',
+    }
+
+    # Find address-related columns
+    address_keywords = ["address", "street", "location"]
+    address_cols = [c for c in df.columns if any(kw in c.lower() for kw in address_keywords)]
+
+    if not address_cols:
+        print("  [Address standardization] No address columns found.")
+        return df
+
+    for col in address_cols:
+        if df[col].dtype not in ["object", "string"] and not is_string_dtype(df[col]):
+            continue
+
+        # Convert to string type for processing
+        original_nulls = df[col].isna().sum()
+        s = df[col].astype("string")
+
+        # Apply suffix standardization (case-insensitive replacement)
+        for pattern, replacement in suffix_map.items():
+            s = s.str.replace(pattern, replacement, case=False, regex=True)
+
+        # Remove extra whitespace (multiple spaces -> single space, strip edges)
+        s = s.str.replace(r'\s+', ' ', regex=True).str.strip()
+
+        # Apply title case for proper capitalization
+        s = s.str.title()
+
+        df[col] = s
+
+        print(f"  [Address standardization] Standardized '{col}': "
+              f"{len(df) - original_nulls:,} addresses processed")
+
+    return df
+
+
 def main():
     print("=" * 60)
     print("BUFFALO 311 — DATA CLEANING PIPELINE")
     print("=" * 60)
+
+    pipeline_start = time.time()
 
     df = load_data()
     initial_rows = len(df)
 
     print("\n── Running cleaning operations ──\n")
 
-    df = clean_01_remove_exact_duplicates(df)
-    df = clean_02_parse_datetime_columns(df)
-    df = clean_03_drop_high_null_columns(df)
-    df = clean_04_standardize_text_columns(df)
-    df = clean_05_handle_missing_critical_fields(df)
-    df = clean_06_remove_invalid_dates(df)
-    df = clean_07_engineer_response_time(df)
-    df = clean_08_extract_temporal_features(df)
-    df = clean_09_standardize_location(df)
-    df = clean_10_remove_test_records(df)
-    df = clean_11_handle_status_normalization(df)
-    df = clean_12_validate_zipcode(df)
-    df = clean_13_remove_duplicate_case_reference(df)
-    df = clean_14_remove_duplicate_case_reference(df)
+    # Define cleaning steps with names for progress tracking
+    cleaning_steps = [
+        ("Remove exact duplicates", clean_01_remove_exact_duplicates),
+        ("Parse datetime columns", clean_02_parse_datetime_columns),
+        ("Drop high-null columns", clean_03_drop_high_null_columns),
+        ("Standardize text columns", clean_04_standardize_text_columns),
+        ("Handle missing critical fields", clean_05_handle_missing_critical_fields),
+        ("Remove invalid dates", clean_06_remove_invalid_dates),
+        ("Engineer response time", clean_07_engineer_response_time),
+        ("Extract temporal features", clean_08_extract_temporal_features),
+        ("Standardize location", clean_09_standardize_location),
+        ("Remove test records", clean_10_remove_test_records),
+        ("Normalize status", clean_11_handle_status_normalization),
+        ("Validate zipcode", clean_12_validate_zipcode),
+        ("Remove duplicate case ref (1)", clean_13_remove_duplicate_case_reference),
+        ("Remove duplicate case ref (2)", clean_14_remove_duplicate_case_reference),
+        ("Standardize address", clean_15_standardize_address),
+    ]
+
+    # Run cleaning steps with tqdm progress bar and timing
+    step_times = []
+    for step_name, step_func in tqdm(cleaning_steps, desc="Cleaning Progress", unit="step"):
+        step_start = time.time()
+        df = step_func(df)
+        step_elapsed = time.time() - step_start
+        step_times.append((step_name, step_elapsed))
+        tqdm.write(f"    [Time] {step_name}: {step_elapsed:.2f}s")
+
+    # Convert low-cardinality columns to categorical for memory optimization
+    print("\n── Memory Optimization ──\n")
+    df = convert_to_categorical(df)
 
     # ── Export yearly request summary ──
     if "year" in df.columns:
@@ -431,11 +620,20 @@ def main():
         summary.to_csv(summary_path, index=False)
         print(f"Saved neighborhood summary to: {summary_path}")
 
+    pipeline_elapsed = time.time() - pipeline_start
+
     print(f"\n── Cleaning Summary ──")
     print(f"  Initial rows:  {initial_rows:,}")
     print(f"  Final rows:    {len(df):,}")
     print(f"  Rows removed:  {initial_rows - len(df):,} ({(initial_rows - len(df))/initial_rows*100:.1f}%)")
     print(f"  Columns:       {len(df.columns)}")
+
+    # ── Timing Summary ──
+    print(f"\n── Timing Summary ──")
+    print(f"  Total pipeline time: {pipeline_elapsed:.2f}s")
+    print(f"  Slowest steps:")
+    for step_name, step_time in sorted(step_times, key=lambda x: x[1], reverse=True)[:5]:
+        print(f"    - {step_name}: {step_time:.2f}s")
 
     # ── Basic Data Quality Checks ──
     print("\nRunning data quality checks...")
@@ -443,16 +641,17 @@ def main():
     if df.duplicated().sum() > 0:
         print("Warning: Exact duplicates still present.")
     else:
-        print("✓ No exact duplicate rows remaining.")
+        print("No exact duplicate rows remaining.")
 
     if "response_time_hours" in df.columns:
         negative_rt = (df["response_time_hours"] < 0).sum()
-        print(f"✓ Negative response times remaining: {negative_rt}")
+        print(f"Negative response times remaining: {negative_rt}")
 
     # Save cleaned dataset
     os.makedirs(PROCESSED_DIR, exist_ok=True)
     df.to_csv(OUTPUT_FILE, index=False)
     print(f"\nSaved cleaned dataset to: {OUTPUT_FILE}")
+    print(f"Total execution time: {time.time() - pipeline_start:.2f}s")
 
 
 if __name__ == "__main__":

@@ -114,6 +114,49 @@ python src/eda.py
 
 ---
 
+## Phase 2 Checklist (Due March 27, 2026)
+
+### Vaishak — SARIMA + Prophet + MCP
+- [x] `src/models/train_sarima.py` — SARIMA(1,1,1)(1,1,1,12), MAE=1037, MAPE=11.8%
+- [x] `src/models/train_prophet.py` — Prophet + US holidays, MAE=1003, MAPE=11.6%
+- [x] `src/mcp/server.py` — FastMCP server with `predict` + `model_info` tools
+- [x] `src/mcp/README.md` — Setup docs, Claude Desktop config, example usage
+- [x] `src/mcp/REFLECTION.md` — Model Choice, Deployment Challenges, Forward-Looking
+- [x] `models/prophet_model.pkl` — Trained model for MCP server
+- [x] `models/sarima_model.pkl` — Trained SARIMA model
+- [x] Updated `README.md` with Phase 2 section
+- [x] Updated `requirements.txt` with prophet, xgboost, mcp
+
+### Sanika — RF + XGBoost + Report Structure
+- [ ] `src/models/train_rf.py`
+- [ ] `src/models/train_xgboost.py`
+- [ ] Google Doc structure setup
+- [ ] Algorithm comparison section (9 marks)
+
+### Hariharaa — K-Means + K-NN + Visualizations
+- [ ] `src/models/train_kmeans.py`
+- [ ] `src/models/train_knn.py`
+- [ ] Visualizations for all 6 algorithms
+
+### Rohan — Statistical Tests + Design Decisions
+- [ ] `src/models/statistical_tests.py`
+- [ ] Kruskal-Wallis H-test
+- [ ] Chi-Square test
+- [ ] Design Decisions section in Google Doc
+- [ ] References section
+
+### Running Phase 2
+```bash
+# Time series models (Vaishak)
+python src/models/train_sarima.py      # → outputs/sarima_forecast.png
+python src/models/train_prophet.py     # → outputs/prophet_forecast.png, models/prophet_model.pkl
+
+# MCP server (requires prophet_model.pkl)
+python src/mcp/server.py
+```
+
+---
+
 ## Task Pick List (For Commits)
 
 ### Data Cleaning Tasks

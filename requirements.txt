@@ -9,3 +9,8 @@ sodapy>=2.2.0
 openpyxl>=3.1.0
 tqdm>=4.65.0
 statsmodels>=0.14.0
+
+# Phase 2 — ML dependencies
+prophet>=1.1.5
+xgboost>=1.7.0
+mcp>=1.0.0

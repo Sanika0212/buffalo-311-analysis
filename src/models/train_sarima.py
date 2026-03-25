@@ -145,7 +145,7 @@ def train_sarima(series: pd.Series):
     d = stationarity_check(train)
     print(f"  Recommended d = {d}")
 
-    print("\nFitting SARIMA(1,1,1)(1,1,1,12)...")
+    print("\nFitting SARIMA(1,1,1)(1,1,1,12)...  [est. 15–30s on 156 months]")
     model = SARIMAX(
         train,
         order=(1, 1, 1),
@@ -153,7 +153,10 @@ def train_sarima(series: pd.Series):
         enforce_stationarity=False,
         enforce_invertibility=False,
     )
+    t0 = pd.Timestamp.now()
     result = model.fit(disp=False)
+    elapsed = (pd.Timestamp.now() - t0).total_seconds()
+    print(f"  Fit complete in {elapsed:.1f}s")
     print(result.summary().tables[0])
 
     return result, train, test

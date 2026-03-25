@@ -3,8 +3,8 @@
 ## Overview
 Analysis of Buffalo's 311 service request data (2008–present) to uncover patterns in response times, service equity across neighborhoods, and seasonal demand trends. This project uses two datasets from the Buffalo Open Data Portal covering 1.2M+ non-emergency service requests.
 
-**Course:** EAS 587 — Spring 2026  
-**Phase:** 1 — Data Acquisition, Cleaning & EDA
+**Course:** EAS 587 — Spring 2026
+**Phase:** 2 — Machine Learning & Forecasting (current) | Phase 1: Data Acquisition, Cleaning & EDA (complete)
 
 ## Research Questions & Key Findings
 
@@ -155,5 +155,97 @@ project-repo/
 ### Response Time by Request Type
 ![Response Time by Type](outputs/eda_response_time_by_type.png)
 
+## Phase 2 — Machine Learning & Forecasting
+
+### Algorithms
+
+| Algorithm | Type | Owner | Use Case |
+|-----------|------|-------|----------|
+| SARIMA | Time Series | Vaishak | UC1: Seasonal demand forecasting |
+| Prophet | Time Series | Vaishak | UC1: Seasonal demand forecasting |
+| Random Forest | Classification | Sanika | UC3: Hotspot identification |
+| XGBoost | Gradient Boosting | Sanika | UC1: Predictive resource allocation |
+| K-Means | Clustering | Hariharaa | UC3: Geographic hotspot identification |
+| K-NN | Classification | Hariharaa | UC4: Service accountability |
+| Kruskal-Wallis | Statistical Test | Rohan | UC2: Quantify response disparities |
+| Chi-Square | Statistical Test | Rohan | UC2: Service equity gaps |
+
+### Running Phase 2 Models
+
+```bash
+# Time series forecasting (Vaishak)
+python src/models/train_sarima.py      # SARIMA — outputs/sarima_forecast.png
+python src/models/train_prophet.py     # Prophet — outputs/prophet_forecast.png
+
+# Classification / clustering (Sanika, Hariharaa)
+python src/models/train_rf.py
+python src/models/train_xgboost.py
+python src/models/train_kmeans.py
+python src/models/train_knn.py
+
+# Statistical tests (Rohan)
+python src/models/statistical_tests.py
+```
+
+### MCP Server (Buffalo 311 Forecaster)
+
+Deploys the fitted Prophet model as a Claude Desktop tool.
+
+```bash
+# 1. Train model first
+python src/models/train_prophet.py
+
+# 2. Start MCP server
+python src/mcp/server.py
+```
+
+See [`src/mcp/README.md`](src/mcp/README.md) for Claude Desktop setup instructions and full API reference.
+
+**Available tools:**
+- `predict(start_date, end_date)` — forecast monthly volume for a date range
+- `model_info()` — model metadata and performance metrics
+
+### Phase 2 Outputs
+
+| File | Description |
+|------|-------------|
+| `outputs/sarima_forecast.png` | SARIMA test forecast + 12-month future |
+| `outputs/sarima_metrics.csv` | MAE, RMSE, MAPE |
+| `outputs/prophet_forecast.png` | Prophet forecast + components |
+| `outputs/prophet_components.png` | Trend + seasonality decomposition |
+| `outputs/prophet_metrics.csv` | MAE, RMSE, MAPE |
+| `models/prophet_model.pkl` | Serialized Prophet model (used by MCP server) |
+| `models/sarima_model.pkl` | Serialized SARIMA model |
+
+## Repository Structure (Phase 2)
+```
+project-repo/
+├── README.md
+├── requirements.txt
+├── data/
+│   ├── raw/                       # Original data (not committed — see download)
+│   └── processed/
+│       └── cleaning_quality_report.json
+├── models/
+│   ├── prophet_model.pkl          # Serialized Prophet model (MCP server)
+│   └── sarima_model.pkl
+├── src/
+│   ├── data_collection.py         # Phase 1: data download
+│   ├── data_cleaning.py           # Phase 1: 17 cleaning operations
+│   ├── eda.py                     # Phase 1: EDA orchestrator
+│   ├── models/
+│   │   ├── train_sarima.py        # SARIMA forecasting (Vaishak)
+│   │   ├── train_prophet.py       # Prophet forecasting (Vaishak)
+│   │   ├── train_rf.py            # Random Forest (Sanika)
+│   │   ├── train_xgboost.py       # XGBoost (Sanika)
+│   │   ├── train_kmeans.py        # K-Means clustering (Hariharaa)
+│   │   ├── train_knn.py           # K-NN classification (Hariharaa)
+│   │   └── statistical_tests.py   # Kruskal-Wallis + Chi-Square (Rohan)
+│   └── mcp/
+│       ├── server.py              # MCP server (Vaishak)
+│       └── README.md              # MCP setup docs
+└── outputs/                       # 30+ PNG figures and CSV tables
+```
+
 ## Reproducibility
-This pipeline has been verified to run in a fresh Python environment on a teammate's machine. See requirements.txt for all dependencies.
+All random seeds are fixed (`random_state=42`, `np.random.seed(42)`). The pipeline runs start-to-finish without manual intervention. Verified on a teammate's machine. See `requirements.txt` for all dependencies.

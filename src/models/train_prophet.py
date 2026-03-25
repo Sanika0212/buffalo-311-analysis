@@ -143,7 +143,7 @@ def train_prophet(df: pd.DataFrame):
     print(f"\nTrain: {train['ds'].min().date()} → {train['ds'].max().date()} ({len(train)} months)")
     print(f"Test:  {test['ds'].min().date()} → {test['ds'].max().date()} ({len(test)} months)")
 
-    print("\nFitting Prophet model...")
+    print("\nFitting Prophet model...  [est. 5–15s on 156 months]")
     model = Prophet(
         yearly_seasonality=True,
         weekly_seasonality=False,   # Monthly data — no weekly effect
@@ -156,7 +156,10 @@ def train_prophet(df: pd.DataFrame):
     # Add US public holidays (reduces demand on holiday weeks)
     model.add_country_holidays(country_name="US")
 
+    t0 = pd.Timestamp.now()
     model.fit(train)
+    elapsed = (pd.Timestamp.now() - t0).total_seconds()
+    print(f"  Fit complete in {elapsed:.1f}s")
     return model, train, test, df
 
 

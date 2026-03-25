@@ -14,6 +14,10 @@ data/raw/*.json
 *.bbl
 *.blg
 
+# Internal dev docs
+context.md
+devnotes.md
+
 # Python
 __pycache__/
 *.py[cod]

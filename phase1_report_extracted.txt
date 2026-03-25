@@ -1,0 +1,458 @@
+EAS 587: Data-Intensive Computing
+Spring 2026
+Project Phase 1 Report
+Buffalo 311: Urban Service Delivery
+Efficiency & Equity Analysis
+Team Members
+Vaishak G Kumar@Gustav-Proxi
+Hariharaa Sudan S@Hariharaa13
+Rohan Marar@Rohan5manza
+Sanika Najan@Sanika0212
+February 27, 2026
+GitHub Repository:https://github.com/Gustav-Proxi/buffalo-311-analysis
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+Contents
+1 Workshop Slides 2
+2 Problem Statement 2
+2.1 Problem Context & Significance . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+2.2 Project Impact & Use Cases . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+3 Data Sources 3
+4 Data Cleaning/Processing 4
+4.1 Operation 1: Remove Exact Duplicates . . . . . . . . . . . . . . . . . . . . . . . 4
+4.2 Operation 2: Parse DateTime Columns . . . . . . . . . . . . . . . . . . . . . . . 4
+4.3 Operation 3: Drop High-Null Columns . . . . . . . . . . . . . . . . . . . . . . . . 4
+4.4 Operation 4: Standardize Text Columns . . . . . . . . . . . . . . . . . . . . . . . 5
+4.5 Operation 5: Handle Missing Critical Fields . . . . . . . . . . . . . . . . . . . . . 5
+4.6 Operation 6: Remove Invalid Dates . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+4.7 Operation 7: Engineer Response Time Feature . . . . . . . . . . . . . . . . . . . 5
+4.8 Operation 8: Extract Temporal Features . . . . . . . . . . . . . . . . . . . . . . . 5
+4.9 Operation 9: Standardize Location (Geographic Bounding Box) . . . . . . . . . . 5
+4.10 Operation 10: Remove Test/Junk Records . . . . . . . . . . . . . . . . . . . . . . 5
+4.11 Operation 11: Normalize Status Values . . . . . . . . . . . . . . . . . . . . . . . . 5
+4.12 Operation 12: Validate Zipcode Format . . . . . . . . . . . . . . . . . . . . . . . 6
+4.13 Operation 13–14: Remove Duplicate Case References . . . . . . . . . . . . . . . . 6
+4.14 Operation 15: Standardize Address Fields . . . . . . . . . . . . . . . . . . . . . . 6
+4.15 Operation 16: Ensure Timezone Consistency . . . . . . . . . . . . . . . . . . . . 6
+4.16 Operation 17: Remove Logical Duplicates . . . . . . . . . . . . . . . . . . . . . . 6
+5 Exploratory Data Analysis (EDA) 6
+5.1 EDA 1: Annual Volume Trends . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+5.2 EDA 2: Top Request Types . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+5.3 EDA 3: Response Time Distribution . . . . . . . . . . . . . . . . . . . . . . . . . 7
+5.4 EDA 4: Geographic Response Disparity . . . . . . . . . . . . . . . . . . . . . . . 8
+5.5 EDA 5: Seasonal Heatmap . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+5.6 EDA 6: Time Series Decomposition . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+5.7 EDA 7: Weekday vs. Weekend . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+5.8 EDA 8: Response Time by Request Type . . . . . . . . . . . . . . . . . . . . . . 10
+5.9 EDA 9: Council District Analysis . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+5.10 EDA 10: Workload Variance Analysis . . . . . . . . . . . . . . . . . . . . . . . . 11
+5.11 EDA 11: High-Level Category Mapping . . . . . . . . . . . . . . . . . . . . . . . 11
+5.12 EDA 12: Response Time Outlier Detection . . . . . . . . . . . . . . . . . . . . . 11
+6 Dead Ends 11
+6.1 Dead End 1: Using Mean Response Time . . . . . . . . . . . . . . . . . . . . . . 11
+6.2 Dead End 2: Fuzzy Address Matching . . . . . . . . . . . . . . . . . . . . . . . . 11
+6.3 Dead End 3: Reverse Geocoding Missing Neighborhoods . . . . . . . . . . . . . . 11
+6.4 Dead End 4: Relying on ZIP Codes for Spatial Analysis . . . . . . . . . . . . . . 12
+7 Surprise Findings 12
+7.1 Housing Violations Dominate Everything . . . . . . . . . . . . . . . . . . . . . . 12
+7.2 The Scale of Geographic Disparity . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+7.3 Weekend Requests Get Faster Service . . . . . . . . . . . . . . . . . . . . . . . . 12
+Page 1
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+7.4 2022 Was an Anomaly . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+8 Design Decisions 12
+8.1 Modular Code Architecture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+8.2 Median Over Mean . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+8.3 Strict Geographic Filtering . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+8.4 JSON Quality Report . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+8.5 Progress Bars and Timing . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+9 References 13
+A Additional Visualizations 14
+Page 2
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+1 Workshop Slides
+Our workshop presentation slides are included in the repository atBuffalo 311 Workshop
+Slides.pptx. The slides cover:
+•Project motivation and the importance of 311 data analysis
+•Overview of our dataset (1.1M+ service requests from 2008–2024)
+•Preliminary findings on response time disparities
+•Key research questions we aim to answer
+The presentation was delivered during the February 20, 2026 workshop session.
+2 Problem Statement
+2.1 Problem Context & Significance
+Buffalo, New York—like many Rust Belt cities—faces ongoing challenges in maintaining aging
+infrastructure while providing equitable municipal services to all residents. The city’s 311 non-
+emergency service request system serves as a critical communication channel between residents
+and local government, logging everything from pothole complaints to housing code violations.
+We chose this project because we were genuinely curious about what 16 years of 311 data
+could tell us about how the city actually functions day-to-day. One of our team members grew
+up in Buffalo and has firsthand experience with the frustration of waiting weeks for a simple
+streetlight repair, while hearing that other neighborhoods get same-day service. We wanted to
+see if the data backs up these anecdotal observations.
+Real-World Impact Examples:
+1.Infrastructure Safety:When potholes go unfilled, they cause vehicle damage and ac-
+cidents. In 2022 alone, Buffalo processed over 12,000 pothole complaints. Each delayed
+repair represents potential harm to residents.
+2.Housing Quality & Public Health:Housing violations—our dataset’s #1 complaint
+type—directly affect tenant health and safety. Lead paint, mold, and structural issues
+disproportionately impact low-income renters who have little power to demand repairs
+from negligent landlords.
+3.Resource Strain:The city handles nearly 100,000 requests in peak years. Without
+data-driven planning, departments scramble reactively rather than preparing proactively
+for predictable seasonal surges (like snow removal in January or pothole repairs in April).
+Quantifying the Significance:
+•Scale:1,042,928 service requests processed over 16 years (after cleaning)
+•Response Gap:We found an 86-hour difference in median response time between
+the fastest-served neighborhood (Central: 58.6 hours) and slowest (Schiller Park: 144.7
+hours)—that’s nearlyfour extra daysof waiting
+•Resolution Rate:99.4% of requests are eventually closed, but thetimeto closure varies
+dramatically
+2.2 Project Impact & Use Cases
+We designed our analysis to provide actionable insights for multiple stakeholders:
+Page 3
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+1.City Planners & DPW Management
+•Use:Predictive resource allocation based on seasonal patterns
+•Benefit:Our analysis shows pothole complaints spike 300% in April after the freeze-
+thaw cycle. Knowing this, the city could pre-position repair crews rather than scram-
+bling reactively.
+2.Common Council Members
+•Use:Identifying service equity gaps in their districts
+•Benefit:Council members representing East Side districts can now point to concrete
+data showing their constituents wait 2–3x longer for service compared to downtown
+areas.
+3.Housing Inspectors
+•Use:Geographic hotspot identification for proactive enforcement
+•Benefit:Rather than waiting for complaints, inspectors can target neighborhoods
+with historically high violation rates for proactive sweeps.
+4.Community Advocates & Residents
+•Use:Transparency and accountability tool
+•Benefit:Neighborhood associations can use our findings to advocate for equitable
+resource distribution at city council meetings.
+How We Differ from Existing Solutions:
+The city’s existing Open Data portal provides raw data and basic dashboards showing current
+open tickets. However, it lacks:
+•Longitudinal trend analysis (we analyze 16 years of patterns)
+•Geographic disparity modeling (we quantify neighborhood-level inequities)
+•Seasonal decomposition (we isolate trend, seasonal, and residual components)
+•Statistical validation (we apply chi-square and Kruskal-Wallis tests)
+Scalability:
+Our pipeline uses the Open311 standard format, meaning it can be adapted to any US city that
+publishes 311 data (NYC, Chicago, Boston, etc.) with minimal modification.
+3 Data Sources
+We acquired our data from the Buffalo Open Data Portal, which provides machine-readable
+access to municipal datasets.
+Page 4
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+Table 1: Primary Data Sources
+Dataset Records Source URL
+311 Service Requests
+(July 2008 – May 2024)1,100,000+https://data.buffalony.
+gov/Quality-of-Life/
+311-Service-Requests/
+whkc-e5vr
+311 Service Requests
+(May 2024 – Present)29,000+https://data.buffalony.
+gov/Quality-of-Life/
+311-Service-Requests-May-2024-Present-/
+3tj7-3tdz
+Dataset Characteristics:
+•Combined Records:1,129,274 (raw), 1,042,928 (after cleaning)
+•Columns:34 attributes including timestamps, location data, request types, and status
+•Date Range:July 2008 – May 2024 (16 years)
+•File Size:350MB combined (exceeds 50MB threshold, so we provide download scripts
+rather than committing raw data)
+The data far exceeds the 50,000 row minimum requirement. We merged two overlapping datasets
+to create a complete historical record.
+4 Data Cleaning/Processing
+We implemented 17 distinct cleaning operations in our pipeline (src/data cleaning.py). Be-
+low we document the rationale and implementation for each.
+4.1 Operation 1: Remove Exact Duplicates
+Why:Merging two overlapping datasets (old ends May 2024, new starts May 2024) produced
+duplicate records for the overlap period.
+How:Useddf.drop duplicates()to remove rows where all columns are identical.
+Result:0 exact duplicates found (datasets had clean boundaries).
+4.2 Operation 2: Parse DateTime Columns
+Why:CSV import reads dates as strings; proper datetime types are essential for temporal
+analysis.
+How:Appliedpd.to datetime()witherrors=’coerce’to handle mixed formats.
+Result:Successfully parsed Open Date (100%) and Closed Date (99.4%, with 6,546 still-open
+tickets).
+4.3 Operation 3: Drop High-Null Columns
+Why:Columns with ¿80% missing values provide little analytical value.
+How:Calculated null fraction per column; dropped those exceeding threshold.
+Result:Dropped “Address Line 2” (92.2% null).
+Page 5
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+4.4 Operation 4: Standardize Text Columns
+Why:Raw data had inconsistent casing (“POTHOLE” vs “Pothole” vs “pothole”), causing
+category fragmentation.
+How:Applied.str.strip().str.title()to categorical text fields.
+Result:Standardized 23 columns including Status, Type, and Neighborhood.
+4.5 Operation 5: Handle Missing Critical Fields
+Why:Records missing request type cannot be meaningfully classified.
+How:Identified critical columns and dropped rows where Type was null.
+Result:0 rows dropped (all records had valid types).
+4.6 Operation 6: Remove Invalid Dates
+Why:Some records had creation dates before the 311 system existed (pre-2008) or dates in
+the future.
+How:Filtered to valid date range (2008-01-01 to present).
+Result:0 invalid dates found.
+4.7 Operation 7: Engineer Response Time Feature
+Why:Response time (close date – open date) is our key efficiency metric but isn’t in raw data.
+How:Computedresponse time hoursvia datetime subtraction; set negative values to NaN.
+Result:Median response time: 114 hours (4.75 days).
+4.8 Operation 8: Extract Temporal Features
+Why:Year, month, day-of-week, and hour enable seasonality analysis.
+How:Extracted components from Open Date using.dtaccessor.
+Result:Created 4 new columns spanning 2008–2024.
+4.9 Operation 9: Standardize Location (Geographic Bounding Box)
+Why:97% of coordinates were (0,0) or outside Buffalo—clearly data entry errors.
+How:Applied strict Buffalo city limits (lat: 42.82–42.96, lon: -78.91 to -78.79); set outliers to
+NaN.
+Result:1,001,631 out-of-bounds coordinates set to NaN; 33,504 valid geocoded records remain.
+4.10 Operation 10: Remove Test/Junk Records
+Why:Municipal systems often contain test entries (“TEST”, “DUMMY”, “SAMPLE”).
+How:Searched text fields for known test patterns and removed matches.
+Result:0 test records found.
+4.11 Operation 11: Normalize Status Values
+Why:Status fields may have inconsistent naming across data sources.
+How:Mapped variant names (“Resolved”→“Closed”) to standard set.
+Result:2 unique statuses: Closed (1,122,728) and Open (6,546).
+Page 6
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+4.12 Operation 12: Validate Zipcode Format
+Why:ZIP codes can be malformed (non-numeric, wrong length).
+How:Extracted first 5 digits via regex; set invalid to NA.
+Result:94,966 invalid zipcodes set to NA.
+4.13 Operation 13–14: Remove Duplicate Case References
+Why:Some records share the same Case Reference ID due to system merges.
+How:Useddrop duplicates(subset=[’Case Reference’])keeping first occurrence.
+Result:0 case reference duplicates found.
+4.14 Operation 15: Standardize Address Fields
+Why:Inconsistent abbreviations (“St” vs “Street” vs “ST”) hinder address matching.
+How:Applied regex-based suffix expansion (St→Street, Ave→Avenue, etc.).
+Result:Standardized 3 address columns.
+4.15 Operation 16: Ensure Timezone Consistency
+Why:Mixed timezone-aware and timezone-naive datetimes cause calculation errors.
+How:Converted all datetime columns to timezone-naive (assumed US/Eastern).
+Result:All 2 datetime columns confirmed consistent.
+4.16 Operation 17: Remove Logical Duplicates
+Why:Citizens sometimes re-report the same issue multiple times within hours.
+How:Identified records with same address + type within 2-hour window; kept first.
+Result: 86,346 logical duplicates removed (7.6% of data)—our biggest cleaning impact.
+Verification:We ran the complete pipeline on a teammate’s fresh machine using onlyrequirements.txt.
+It completed successfully in under 2 minutes.
+Table 2: Cleaning Pipeline Summary
+Metric Value
+Initial Rows 1,129,274
+Final Rows 1,042,928
+Rows Removed 86,346 (7.6%)
+Final Columns 38
+Execution Time 83.4 seconds
+Memory Saved 933 MB (56%)
+5 Exploratory Data Analysis (EDA)
+Following John Tukey’s principles of letting the data speak for itself, we performed extensive
+EDA to understand patterns before making any modeling decisions. We document 12 significant
+analyses below.
+5.1 EDA 1: Annual Volume Trends
+We visualized total requests per year to understand macro-level trends.
+Page 7
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+Finding:Request volumes grew steadily from 60,000/year in 2009 to a peak of99,548 in
+2022—a 66% increase. Volumes dropped to 83,000 in 2023, possibly due to improved city
+responsiveness or reporting fatigue.
+Figure 1: Temporal trends showing annual volume growth, monthly seasonality, and daily
+patterns
+5.2 EDA 2: Top Request Types
+We ranked all 223 request types by volume.
+Finding: Housing ViolationsandTotes Replacedominate year after year. The top 10
+types account for 53% of all requests. This concentration suggests targeted interventions could
+have outsized impact.
+Figure 2: Top 15 request types and their evolution over time
+5.3 EDA 3: Response Time Distribution
+We analyzed the distribution of response times (time from open to close).
+Page 8
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+Finding:The distribution is extremely right-skewed. Median: 4.9 days. Mean: 12.6 days.
+Some tickets remain open foryears. This confirmed that median (not mean) must be used for
+all response time analysis.
+Figure 3: Response time distribution showing extreme right skew
+5.4 EDA 4: Geographic Response Disparity
+We mapped median response times by neighborhood.
+Finding:Stark geographic inequality emerged. Central business district: 58.6 hours. Schiller
+Park (East Side): 144.7 hours. That’s a2.5x differencein wait times between the fastest and
+slowest neighborhoods.
+Table 3: Response Time by Neighborhood (Selected)
+Slowest Hours Fastest Hours
+Schiller Park 144.7 Central 58.6
+Kensington-Bailey 142.0 Allentown 94.7
+Kenfield 141.8 Lower West Side 94.6
+Riverside 141.7 Elmwood Village 96.2
+5.5 EDA 5: Seasonal Heatmap
+We created a month×year heatmap to visualize seasonality.
+Finding:Clear seasonal patterns emerged. July consistently shows peak volume (summer
+housing violations). January shows snow-related spikes. April shows pothole surges after winter
+freeze-thaw cycles.
+Page 9
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+Figure 4: Seasonal heatmap showing monthly patterns across years
+5.6 EDA 6: Time Series Decomposition
+We decomposed monthly request volumes into trend, seasonal, and residual components using
+statsmodels.
+Finding:The trend component shows steady growth from 2008–2022, then decline. Seasonal
+amplitude is 3,250 requests/month. This decomposition will inform forecasting in Phase 2.
+Figure 5: Time series decomposition showing trend, seasonal, and residual components
+Page 10
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+5.7 EDA 7: Weekday vs. Weekend
+We compared request volumes and response times between weekdays and weekends.
+Finding:Surprisingly, weekend requests getfastermedian response times than weekday re-
+quests. This may be because weekend volume is lower, reducing queue length.
+5.8 EDA 8: Response Time by Request Type
+We created boxplots showing response time distributions for the top 10 request types.
+Finding:Housing Violations have the longest median response (42.8 days), while Garbage
+Missed Pick Up has the shortest (1.2 days). This reflects inherent complexity differences—a
+missed garbage pickup is a one-truck fix, while housing violations require inspections, notices,
+and follow-ups.
+Figure 6: Response time by request type (top 10 types)
+5.9 EDA 9: Council District Analysis
+We analyzed request volumes and response times by City Council district.
+Finding:We performed a chi-square test for independence between Status and Council District.
+Result:χ2= 8676.87,p <0.0001. The distribution of request statuses varies significantly across
+districts—some districts have higher open-ticket rates.
+Figure 7: Request volume and response time by Council District
+Page 11
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+5.10 EDA 10: Workload Variance Analysis
+We calculated monthly variance for each request type to identify unpredictable workloads.
+Finding:Street Snow Plowing has the highest coefficient of variation (CV=3.17), meaning its
+monthly volume is extremely unpredictable. Housing Violations, despite high volume, is more
+stable (CV=0.48). This has staffing implications—snow crews need surge capacity.
+5.11 EDA 11: High-Level Category Mapping
+We mapped the 223 granular request types into 6 executive-level categories.
+Finding:Distribution: Sanitation (23.8%), Housing (19.5%), Infrastructure (8.4%), Public
+Safety (4.1%), Utilities (2.6%), Other (41.6%). The large “Other” category suggests many
+niche request types that don’t fit standard classifications.
+5.12 EDA 12: Response Time Outlier Detection
+We identified the 90th, 95th, and 99th percentile thresholds for response times.
+Finding:P90: 643 hours (27 days). P95: 1,035 hours (43 days). P99: 3,144 hours (131 days).
+About 10% of requests exceed the 90th percentile—these represent potential service failures
+worth investigating.
+6 Dead Ends
+Not everything we tried worked. Here are approaches that failed and what we learned:
+6.1 Dead End 1: Using Mean Response Time
+What we tried:Initially, we calculated average (mean) response times to measure service
+efficiency.
+Why it failed:A small number of tickets left open foryears(some over 2,700 days) completely
+skewed the mean. One neighborhood’s mean was 45 days while its median was only 5 days.
+Lesson learned:Government bureaucratic data requires robust statistics. We switched to
+median and percentile analysis for all response time metrics.
+6.2 Dead End 2: Fuzzy Address Matching
+What we tried:We wanted to identify repeat complaints at the same address using fuzzy
+string matching (Levenshtein distance) to handle typos and abbreviations.
+Why it failed:With 500,000 unique addresses, pairwise comparison hasO(n2) complexity—
+that’s 250 billion comparisons. Even with optimizations, estimated runtime was 10+ hours.
+Lesson learned:We pivoted to using Case Reference IDs for duplicate detection (O(n) via
+hashing) and address standardization via regex for grouping.
+6.3 Dead End 3: Reverse Geocoding Missing Neighborhoods
+What we tried:About 8.4% of records had “Unknown” neighborhood. We attempted to fill
+these using reverse geocoding APIs (converting lat/lon to neighborhood names).
+Why it failed:Free API tiers have rate limits of 1–2 requests/second. For 50,000+ records,
+that’s 7–14 hours of API calls, plus risk of IP blocking.
+Page 12
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+Lesson learned:We accepted the 8.4% unknown rate as a data limitation and documented it
+clearly. Sometimes “good enough” data is better than perfect data that takes forever to obtain.
+6.4 Dead End 4: Relying on ZIP Codes for Spatial Analysis
+What we tried:Used ZIP codes for geographic grouping since they were more complete than
+neighborhood data.
+Why it failed:Buffalo ZIP codes cross multiple neighborhoods with vastly different socioeco-
+nomic characteristics. Aggregating by ZIP masked important within-ZIP variation.
+Lesson learned:Switched to Council Districts and Neighborhoods, which better align with
+administrative and socioeconomic boundaries.
+7 Surprise Findings
+Several findings genuinely surprised us:
+7.1 Housing Violations Dominate Everything
+We expected infrastructure complaints (potholes, streetlights) to top the list, as they do in
+many cities. Instead,Housing Violationsis the #1 request type by a wide margin, peaking
+at nearly 20,000 requests in July alone.
+This suggests Buffalo has a systemic housing quality problem—likely related to aging housing
+stock (average building age: 80+ years) and absentee landlordism. It’s not just a 311 issue; it’s
+a public health and economic development issue.
+7.2 The Scale of Geographic Disparity
+We knew there would besomevariation in response times across neighborhoods. We did not
+expect a2.5x differencebetween the fastest and slowest served areas. The fact that this
+disparity aligns with the East Side / West Side divide—which also correlates with income and
+racial demographics—raises serious equity concerns.
+7.3 Weekend Requests Get Faster Service
+Counterintuitively, requests submitted on weekends haveshortermedian response times than
+weekday requests. Our hypothesis: lower weekend volume means shorter queues, so Monday
+crews can clear weekend backlog quickly.
+7.4 2022 Was an Anomaly
+2022 saw the highest request volume ever (99,548)—28% higher than 2020 (the COVID year).
+We expected COVID to be the peak due to people being home more. Instead, 2022’s spike
+remains unexplained and warrants further investigation.
+8 Design Decisions
+We made several deliberate architectural and methodological choices:
+8.1 Modular Code Architecture
+We separated the codebase into distinct modules:
+Page 13
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+•data collection.py: Downloads and merges raw data
+•data cleaning.py: 17-step cleaning pipeline with logging
+•eda.py: Orchestrator that calls analysis modules
+•eda temporal.py,eda categorical.py,eda geographic.py: Specialized analysis func-
+tions
+•eda core.py: Shared utilities and statistical tests
+Rationale:This separation makes the codebase maintainable, testable, and allows team mem-
+bers to work on different modules simultaneously.
+8.2 Median Over Mean
+All response time aggregations use median rather than mean.
+Rationale:Government data contains extreme outliers (tickets open for years). Median pro-
+vides robust central tendency that isn’t skewed by these anomalies.
+8.3 Strict Geographic Filtering
+We chose to set out-of-bounds coordinates to NaN rather than attempting imputation.
+Rationale:Imputing geographic data risks introducing systematic bias. It’s better to have
+fewer but accurate spatial records than more but potentially incorrect ones.
+8.4 JSON Quality Report
+Our pipeline generates a comprehensive JSON audit trail documenting every cleaning step.
+Rationale:Reproducibility requires knowing exactly what happened to the data. The JSON
+report provides a complete audit trail for future reference.
+8.5 Progress Bars and Timing
+We added tqdm progress bars and per-step timing to the cleaning pipeline.
+Rationale:Long-running pipelines (our full pipeline takes 90 seconds) need user feedback.
+Timing helps identify bottlenecks for optimization.
+9 References
+1. City of Buffalo. (2024).311 Service Requests (July 2008 – May 2024). Buffalo Open Data
+Portal.https://data.buffalony.gov/Quality-of-Life/311-Service-Requests/whkc-e5vr
+2. City of Buffalo. (2024).311 Service Requests (May 2024 – Present). Buffalo Open Data
+Portal.https://data.buffalony.gov/Quality-of-Life/311-Service-Requests-May-2024-Present-/
+3tj7-3tdz
+3. Tukey, J. W. (1977).Exploratory Data Analysis. Addison-Wesley.
+4. Open311. (2024).Open311 GeoReport v2 Specification.http://wiki.open311.org/
+GeoReport_v2/
+5. U.S. Census Bureau. (2024).American Community Survey 5-Year Estimates: Buffalo,
+NY.
+Page 14
+---PAGE BREAK---
+Buffalo 311 Analysis EAS 587 – Phase 1
+A Additional Visualizations
+Figure 8: Year-over-year comparison showing monthly patterns by year
+Figure 9: Status distribution and resolution rate by year
+Figure 10: Geographic distribution by neighborhood and council district
+Page 15
+---PAGE BREAK---

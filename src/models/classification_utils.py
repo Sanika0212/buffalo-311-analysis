@@ -426,6 +426,25 @@ def save_classification_report_csv(
     print(f"Classification report saved → {output_path}")
 
 
+def save_bucket_distribution_csv(
+    train_df: pd.DataFrame,
+    test_df: pd.DataFrame,
+    output_stem: str,
+) -> None:
+    """Persist train/test bucket balance for methodological transparency."""
+    frames = []
+    for split_name, frame in [("train", train_df), ("test", test_df)]:
+        counts = frame["response_time_bucket"].value_counts(dropna=False).reindex(["fast", "medium", "slow"], fill_value=0)
+        split_df = counts.rename("count").reset_index().rename(columns={"index": "bucket"})
+        split_df["split"] = split_name
+        split_df["share"] = split_df["count"] / split_df["count"].sum()
+        frames.append(split_df[["split", "bucket", "count", "share"]])
+
+    output_path = OUTPUT_DIR / f"{output_stem}_bucket_distribution.csv"
+    pd.concat(frames, ignore_index=True).to_csv(output_path, index=False)
+    print(f"Bucket distribution saved → {output_path}")
+
+
 def tune_pipeline(
     pipeline: Pipeline,
     X_train: pd.DataFrame,
@@ -623,6 +642,7 @@ def train_and_save_classifier(
     X_test = test_df[feature_columns]
     y_train = train_df["target_code"].to_numpy()
     y_test = test_df["target_code"].to_numpy()
+    save_bucket_distribution_csv(train_df=train_df, test_df=test_df, output_stem=output_stem)
 
     pipeline = build_model_pipeline(
         feature_columns=feature_columns,

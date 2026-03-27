@@ -49,6 +49,7 @@ def verify_model_artifacts(stem: str, model_name: str) -> None:
 def verify_comparison_table() -> None:
     comparison_path = OUTPUT_DIR / "classification_model_comparison.csv"
     require(comparison_path)
+    require(OUTPUT_DIR / "classification_model_comparison.png")
     comparison = pd.read_csv(comparison_path)
     expected = list(MODELS.values())
     actual = comparison["model"].tolist()

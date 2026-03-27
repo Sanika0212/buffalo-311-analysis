@@ -635,6 +635,75 @@ def update_comparison_table() -> None:
     output_path = OUTPUT_DIR / "classification_model_comparison.csv"
     comparison.to_csv(output_path, index=False)
     print(f"Comparison table updated → {output_path}")
+    save_comparison_plot(comparison)
+
+
+def save_comparison_plot(comparison: pd.DataFrame) -> None:
+    """Create a report-friendly side-by-side model comparison figure."""
+    plot_df = comparison.copy()
+    if "macro_f1" in plot_df.columns:
+        plot_df = plot_df.sort_values("macro_f1", ascending=False).reset_index(drop=True)
+
+    runtime_col = (
+        "total_runtime_seconds"
+        if "total_runtime_seconds" in plot_df.columns
+        else "fit_seconds"
+    )
+    metric_names = ["accuracy", "macro_f1", "balanced_accuracy"]
+    metric_labels = {
+        "accuracy": "Accuracy",
+        "macro_f1": "Macro F1",
+        "balanced_accuracy": "Balanced Acc",
+    }
+    available_metrics = [metric for metric in metric_names if metric in plot_df.columns]
+    metric_frame = (
+        plot_df[["model", *available_metrics]]
+        .melt(id_vars="model", var_name="metric", value_name="score")
+        .replace({"metric": metric_labels})
+    )
+
+    fig, axes = plt.subplots(
+        1,
+        2,
+        figsize=(13.5, 5.8),
+        gridspec_kw={"width_ratios": [1.7, 1]},
+    )
+
+    sns.barplot(
+        data=metric_frame,
+        x="model",
+        y="score",
+        hue="metric",
+        palette=["#1F4E79", "#D97A2B", "#4E9F71"][: len(available_metrics)],
+        ax=axes[0],
+    )
+    axes[0].set_title("Classification Quality Comparison")
+    axes[0].set_xlabel("")
+    axes[0].set_ylabel("Score")
+    axes[0].set_ylim(0, max(0.7, metric_frame["score"].max() * 1.12))
+    axes[0].tick_params(axis="x", rotation=0)
+    axes[0].legend(title="")
+    for container in axes[0].containers:
+        axes[0].bar_label(container, fmt="%.3f", padding=2, fontsize=8)
+
+    runtime_colors = ["#2C5F8A" if model != "XGBoost" else "#B14A3B" for model in plot_df["model"]]
+    runtime_bars = axes[1].bar(
+        plot_df["model"],
+        plot_df[runtime_col],
+        color=runtime_colors,
+    )
+    axes[1].set_title("Runtime Comparison")
+    axes[1].set_xlabel("")
+    axes[1].set_ylabel("Seconds")
+    axes[1].tick_params(axis="x", rotation=0)
+    axes[1].bar_label(runtime_bars, fmt="%.2f", padding=3, fontsize=8)
+
+    fig.suptitle("Buffalo 311 Response-Time Classifier Comparison", fontsize=14, y=1.02)
+    plt.tight_layout()
+    output_path = OUTPUT_DIR / "classification_model_comparison.png"
+    fig.savefig(output_path, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Comparison plot saved → {output_path}")
 
 
 def train_and_save_classifier(

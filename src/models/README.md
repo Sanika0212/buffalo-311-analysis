@@ -48,6 +48,7 @@ Each classifier writes:
 Shared comparison output:
 
 - `outputs/classification_model_comparison.csv`
+- `outputs/classification_model_comparison.png`
 
 Report-ready writeup:
 

@@ -34,9 +34,9 @@ Random Forest is a strong baseline for tabular service-request data because it c
 | Macro Precision | 0.575 |
 | Macro Recall | 0.599 |
 | Macro F1 | 0.570 |
-| Final fit time | 1.35 s |
-| Tuning time | 24.17 s |
-| Total runtime | 25.52 s |
+| Final fit time | 2.14 s |
+| Tuning time | 44.83 s |
+| Total runtime | 46.97 s |
 
 Artifacts:
 - `outputs/rf_metrics.csv`
@@ -71,9 +71,9 @@ XGBoost is designed for high-performing tabular prediction and can capture more 
 | Macro Precision | 0.603 |
 | Macro Recall | 0.618 |
 | Macro F1 | 0.588 |
-| Final fit time | 1.53 s |
-| Tuning time | 37.51 s |
-| Total runtime | 39.04 s |
+| Final fit time | 2.58 s |
+| Tuning time | 58.60 s |
+| Total runtime | 61.18 s |
 
 Artifacts:
 - `outputs/xgboost_metrics.csv`
@@ -92,9 +92,9 @@ XGBoost was the best overall classifier in this comparison. It achieved the high
 
 | Model | Accuracy | Macro F1 | Total Runtime (s) | Interpretability |
 |---|---:|---:|---:|---|
-| XGBoost | 0.609 | 0.588 | 39.04 | Medium |
-| Random Forest | 0.580 | 0.570 | 25.52 | Medium-High |
-| KNN Baseline | 0.535 | 0.537 | 3.45 | Low |
+| XGBoost | 0.609 | 0.588 | 61.18 | Medium |
+| Random Forest | 0.580 | 0.570 | 46.97 | Medium-High |
+| KNN Baseline | 0.535 | 0.537 | 7.23 | Low |
 
 ### Comparison Discussion
 

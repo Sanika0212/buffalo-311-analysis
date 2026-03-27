@@ -1,0 +1,58 @@
+{
+  "model_name": "XGBoost",
+  "source_name": "Buffalo Open Data Portal",
+  "date_column": "Open Date",
+  "feature_columns": [
+    "year",
+    "month",
+    "day_of_week",
+    "hour",
+    "Type",
+    "Neighborhood",
+    "Council District",
+    "Status",
+    "Subject"
+  ],
+  "threshold_info": {
+    "fast_max_hours": 40.4,
+    "medium_max_hours": 165.2,
+    "train_start": "2023-09-28",
+    "train_end": "2024-03-25",
+    "test_start": "2024-03-25",
+    "test_end": "2024-05-10"
+  },
+  "metrics": {
+    "model": "XGBoost",
+    "accuracy": 0.6092488377783215,
+    "macro_precision": 0.6030249343795832,
+    "macro_recall": 0.6184790126258887,
+    "macro_f1": 0.5881092217107141,
+    "balanced_accuracy": 0.6184790126258887,
+    "fit_seconds": 2.577542583050672,
+    "tuning_seconds": 58.5981936660246,
+    "total_runtime_seconds": 61.17573624907527,
+    "tuning_method": "RandomizedSearchCV",
+    "cv_splits": 3,
+    "tuning_rows": 20000,
+    "best_cv_score": 0.6009009156137339,
+    "best_params": "{\"classifier__colsample_bytree\": 1.0, \"classifier__gamma\": 0.3, \"classifier__learning_rate\": 0.08, \"classifier__max_depth\": 8, \"classifier__min_child_weight\": 3, \"classifier__n_estimators\": 300, \"classifier__reg_lambda\": 2.0, \"classifier__subsample\": 0.85}",
+    "train_rows": 32692,
+    "test_rows": 8174,
+    "source_name": "Buffalo Open Data Portal",
+    "citation": "Chen & Guestrin (2016) XGBoost",
+    "fast_max_hours": 40.4,
+    "medium_max_hours": 165.2,
+    "train_start": "2023-09-28",
+    "train_end": "2024-03-25",
+    "test_start": "2024-03-25",
+    "test_end": "2024-05-10"
+  },
+  "tuning_details": {
+    "tuning_method": "RandomizedSearchCV",
+    "cv_splits": 3,
+    "tuning_rows": 20000,
+    "best_cv_score": 0.6009009156137339,
+    "tuning_seconds": 58.5981936660246,
+    "best_params": "{\"classifier__colsample_bytree\": 1.0, \"classifier__gamma\": 0.3, \"classifier__learning_rate\": 0.08, \"classifier__max_depth\": 8, \"classifier__min_child_weight\": 3, \"classifier__n_estimators\": 300, \"classifier__reg_lambda\": 2.0, \"classifier__subsample\": 0.85}"
+  }
+}

@@ -445,6 +445,30 @@ def save_bucket_distribution_csv(
     print(f"Bucket distribution saved → {output_path}")
 
 
+def save_run_manifest(
+    output_stem: str,
+    model_name: str,
+    metadata: dict[str, object],
+    threshold_info: dict[str, float],
+    metrics: dict[str, object],
+    tuning_details: dict[str, object],
+) -> None:
+    """Save a compact JSON summary of one completed model run."""
+    manifest = {
+        "model_name": model_name,
+        "source_name": metadata["source_name"],
+        "date_column": metadata["date_column"],
+        "feature_columns": metadata["feature_columns"],
+        "threshold_info": threshold_info,
+        "metrics": metrics,
+        "tuning_details": tuning_details,
+    }
+    output_path = OUTPUT_DIR / f"{output_stem}_run_manifest.json"
+    with open(output_path, "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, indent=2)
+    print(f"Run manifest saved → {output_path}")
+
+
 def tune_pipeline(
     pipeline: Pipeline,
     X_train: pd.DataFrame,
@@ -726,6 +750,15 @@ def train_and_save_classifier(
     metrics_path = OUTPUT_DIR / f"{output_stem}_metrics.csv"
     metrics_df.to_csv(metrics_path, index=False)
     print(f"Metrics saved → {metrics_path}")
+
+    save_run_manifest(
+        output_stem=output_stem,
+        model_name=model_name,
+        metadata=metadata,
+        threshold_info=threshold_info,
+        metrics=metrics,
+        tuning_details=tuning_details,
+    )
 
     update_comparison_table()
     return metrics

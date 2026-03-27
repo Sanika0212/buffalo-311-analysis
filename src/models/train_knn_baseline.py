@@ -13,12 +13,22 @@ IEEE Transactions on Information Theory, 13(1), 21-27.
 
 from __future__ import annotations
 
+import argparse
+
 from sklearn.neighbors import KNeighborsClassifier
 
-from classification_utils import train_and_save_classifier
+from classification_utils import DEFAULT_MAX_ROWS, train_and_save_classifier
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Train the KNN baseline Buffalo 311 classifier.")
+    parser.add_argument("--max-rows", type=int, default=None, help="Optional cap on rows used for training.")
+    parser.add_argument("--tuning-iter", type=int, default=None, help="Optional override for RandomizedSearchCV iterations.")
+    return parser.parse_args()
 
 
 def main() -> dict[str, object]:
+    args = parse_args()
     print("=" * 60)
     print("KNN Baseline — Buffalo 311 Response-Time Classification")
     print("=" * 60)
@@ -42,12 +52,15 @@ def main() -> dict[str, object]:
         "scoring": "f1_macro",
         "max_train_rows": 15_000,
     }
+    if args.tuning_iter is not None:
+        tuning_config["n_iter"] = args.tuning_iter
 
     metrics = train_and_save_classifier(
         model_name="KNN Baseline",
         estimator=estimator,
         output_stem="knn",
         citation="Cover & Hart (1967) Nearest Neighbor",
+        max_rows=args.max_rows if args.max_rows is not None else DEFAULT_MAX_ROWS,
         tuning_config=tuning_config,
         scale_numeric=True,
     )

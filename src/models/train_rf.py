@@ -16,12 +16,22 @@ Breiman, L. (2001). Random Forests. Machine Learning, 45(1), 5-32.
 
 from __future__ import annotations
 
+import argparse
+
 from sklearn.ensemble import RandomForestClassifier
 
-from classification_utils import RANDOM_STATE, train_and_save_classifier
+from classification_utils import DEFAULT_MAX_ROWS, RANDOM_STATE, train_and_save_classifier
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Train the Random Forest Buffalo 311 classifier.")
+    parser.add_argument("--max-rows", type=int, default=None, help="Optional cap on rows used for training.")
+    parser.add_argument("--tuning-iter", type=int, default=None, help="Optional override for RandomizedSearchCV iterations.")
+    return parser.parse_args()
 
 
 def main() -> dict[str, object]:
+    args = parse_args()
     print("=" * 60)
     print("Random Forest — Buffalo 311 Response-Time Classification")
     print("=" * 60)
@@ -49,12 +59,15 @@ def main() -> dict[str, object]:
         "scoring": "f1_macro",
         "max_train_rows": 25_000,
     }
+    if args.tuning_iter is not None:
+        tuning_config["n_iter"] = args.tuning_iter
 
     metrics = train_and_save_classifier(
         model_name="Random Forest",
         estimator=estimator,
         output_stem="rf",
         citation="Breiman (2001) Random Forests",
+        max_rows=args.max_rows if args.max_rows is not None else DEFAULT_MAX_ROWS,
         tuning_config=tuning_config,
     )
 

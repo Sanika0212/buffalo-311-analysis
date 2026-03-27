@@ -1,98 +1,115 @@
 {
-  "report_generated_at": "2026-02-27T20:22:32.674752",
-  "initial_rows": 1129274,
-  "final_rows": 1042928,
-  "final_columns": 38,
+  "report_generated_at": "2026-03-27T00:39:14.503960",
+  "initial_rows": 1284936,
+  "final_rows": 1042929,
+  "final_columns": 39,
   "steps": [
     {
       "name": "remove_duplicates",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1284936,
+      "rows_after": 1284936,
       "dropped": 0,
       "reason": "Exact row duplicates from dataset merge overlap",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 1.2674
+        "execution_time_seconds": 5.5192
       }
     },
     {
       "name": "parse_datetime",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1284936,
+      "rows_after": 1284936,
       "dropped": 0,
       "reason": "N/A - Column transformation only",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 2.5972,
+        "execution_time_seconds": 15.8708,
         "datetime_columns_available": [
           "Open Date",
-          "Closed Date"
+          "Closed Date",
+          "Created Date"
         ]
       }
     },
     {
       "name": "drop_high_null_columns",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1284936,
+      "rows_after": 1284936,
       "dropped": 0,
       "reason": "N/A - Column removal only",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.6228,
+        "execution_time_seconds": 1.699,
         "columns_dropped": [
-          "Address Line 2"
+          "PoliceDistrict",
+          "StatusDescription",
+          "PlanningNeighborhood",
+          "Duplicate Request",
+          "AssessedStreet",
+          "CaseNumber",
+          "Assessed Number",
+          "Created Date",
+          "Department",
+          "Address Line 2",
+          "Street",
+          "Zip",
+          "Secondary Street",
+          "Division",
+          "PropertyID",
+          "PlanningSector",
+          "ReportedLocation"
         ]
       }
     },
     {
       "name": "standardize_text",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1284936,
+      "rows_after": 1284936,
       "dropped": 0,
       "reason": "N/A - Text normalization only",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 5.469
+        "execution_time_seconds": 15.7915
       }
     },
     {
       "name": "handle_missing_critical",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1284936,
+      "rows_after": 1284936,
       "dropped": 0,
       "reason": "Missing required fields (request type/category)",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 1.2907
+        "execution_time_seconds": 0.2196
       }
     },
     {
       "name": "remove_invalid_dates",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1284936,
+      "rows_after": 1284936,
       "dropped": 0,
       "reason": "Dates outside valid range (pre-2008 or future)",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.4217
+        "execution_time_seconds": 0.0153
       }
     },
     {
       "name": "engineer_response_time",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1284936,
+      "rows_after": 1284936,
       "dropped": 0,
       "reason": "N/A - Feature engineering only",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.0252,
+        "execution_time_seconds": 0.0618,
         "columns_added": [
           "response_time_hours"
         ]
@@ -100,132 +117,132 @@
     },
     {
       "name": "extract_temporal_features",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1284936,
+      "rows_after": 1284936,
       "dropped": 0,
       "reason": "N/A - Feature extraction only",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.2169,
+        "execution_time_seconds": 0.3233,
         "columns_added": [
-          "year",
           "day_of_week",
           "month",
-          "hour"
+          "hour",
+          "year"
         ]
       }
     },
     {
       "name": "standardize_location",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1284936,
+      "rows_after": 1284936,
       "dropped": 0,
       "reason": "N/A - Coordinate validation only (sets to NaN)",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.0272,
-        "valid_coordinates_remaining": 33504,
-        "coordinates_invalidated": 1095770
+        "execution_time_seconds": 0.0166,
+        "valid_coordinates_remaining": 177572,
+        "coordinates_invalidated": 1107364
       }
     },
     {
       "name": "remove_test_records",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1284936,
+      "rows_after": 1284936,
       "dropped": 0,
       "reason": "Test/dummy/sample records from system testing",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 1.8809
+        "execution_time_seconds": 2.5605
       }
     },
     {
       "name": "normalize_status",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1284936,
+      "rows_after": 1284936,
       "dropped": 0,
       "reason": "N/A - Status value normalization only",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.1305
+        "execution_time_seconds": 0.3525
       }
     },
     {
       "name": "validate_zipcode",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1284936,
+      "rows_after": 1284936,
       "dropped": 0,
       "reason": "N/A - Zipcode format validation only",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.4487,
+        "execution_time_seconds": 0.9324,
         "valid_zipcodes": 1034308,
-        "invalid_zipcodes": 94966
+        "invalid_zipcodes": 250628
       }
     },
     {
       "name": "remove_duplicate_case_ref_1",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
-      "dropped": 0,
+      "rows_before": 1284936,
+      "rows_after": 1129275,
+      "dropped": 155661,
       "reason": "Duplicate Case Reference IDs (first pass)",
-      "pct_dropped_this_step": 0.0,
-      "pct_of_initial_data": 0.0,
+      "pct_dropped_this_step": 12.1143,
+      "pct_of_initial_data": 12.1143,
       "details": {
-        "execution_time_seconds": 1.1917
+        "execution_time_seconds": 0.5874
       }
     },
     {
       "name": "remove_duplicate_case_ref_2",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1129275,
+      "rows_after": 1129275,
       "dropped": 0,
       "reason": "Duplicate Case Reference IDs (second pass)",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 1.3916
+        "execution_time_seconds": 0.1678
       }
     },
     {
       "name": "standardize_address",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1129275,
+      "rows_after": 1129275,
       "dropped": 0,
       "reason": "N/A - Address format standardization only",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 6.8279
+        "execution_time_seconds": 19.7037
       }
     },
     {
       "name": "ensure_timezone_consistency",
-      "rows_before": 1129274,
-      "rows_after": 1129274,
+      "rows_before": 1129275,
+      "rows_after": 1129275,
       "dropped": 0,
       "reason": "N/A - Timezone normalization only",
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.0434
+        "execution_time_seconds": 0.0112
       }
     },
     {
       "name": "remove_logical_duplicates",
-      "rows_before": 1129274,
-      "rows_after": 1042928,
+      "rows_before": 1129275,
+      "rows_after": 1042929,
       "dropped": 86346,
       "reason": "Logical duplicates (same address + type within 2 hours)",
-      "pct_dropped_this_step": 7.6462,
-      "pct_of_initial_data": 7.6462,
+      "pct_dropped_this_step": 7.6461,
+      "pct_of_initial_data": 6.7199,
       "details": {
-        "execution_time_seconds": 31.2846
+        "execution_time_seconds": 61.6167
       }
     }
   ],
@@ -233,7 +250,23 @@
     {
       "operation": "dropped",
       "columns": [
-        "Address Line 2"
+        "PoliceDistrict",
+        "StatusDescription",
+        "PlanningNeighborhood",
+        "Duplicate Request",
+        "AssessedStreet",
+        "CaseNumber",
+        "Assessed Number",
+        "Created Date",
+        "Department",
+        "Address Line 2",
+        "Street",
+        "Zip",
+        "Secondary Street",
+        "Division",
+        "PropertyID",
+        "PlanningSector",
+        "ReportedLocation"
       ],
       "details": "Removed in drop_high_null_columns"
     },
@@ -247,22 +280,27 @@
     {
       "operation": "added",
       "columns": [
-        "year",
         "day_of_week",
         "month",
-        "hour"
+        "hour",
+        "year"
       ],
       "details": "Added in extract_temporal_features"
     }
   ],
   "summary": {
-    "total_rows_dropped": 86346,
-    "retention_rate_pct": 92.35,
-    "drop_rate_pct": 7.65,
+    "total_rows_dropped": 242007,
+    "retention_rate_pct": 81.17,
+    "drop_rate_pct": 18.83,
     "total_cleaning_steps": 17,
-    "steps_with_row_drops": 1,
-    "pipeline_execution_time_seconds": 70.54,
+    "steps_with_row_drops": 2,
+    "pipeline_execution_time_seconds": 161.09,
     "top_drop_contributors": [
+      {
+        "step": "remove_duplicate_case_ref_1",
+        "dropped": 155661,
+        "reason": "Duplicate Case Reference IDs (first pass)"
+      },
       {
         "step": "remove_logical_duplicates",
         "dropped": 86346,
@@ -271,9 +309,9 @@
     ]
   },
   "quality_metrics": {
-    "overall_completeness_pct": 91.73,
-    "total_null_cells": 3277602,
-    "columns_with_missing_data": 12,
+    "overall_completeness_pct": 91.94,
+    "total_null_cells": 3277631,
+    "columns_with_missing_data": 31,
     "duplicate_rows_remaining": 0,
     "column_completeness": {
       "Closed Date": 99.45,
@@ -304,23 +342,23 @@
       ],
       "years_covered": 17,
       "records_by_year": {
-        "2008": 14498,
-        "2009": 56296,
-        "2010": 51261,
-        "2011": 57602,
-        "2012": 54133,
-        "2013": 56771,
-        "2014": 65998,
-        "2015": 74498,
-        "2016": 66109,
-        "2017": 66020,
-        "2018": 72208,
-        "2019": 70868,
-        "2020": 69035,
-        "2021": 73507,
-        "2022": 90557,
-        "2023": 78121,
-        "2024": 25446
+        "2008.0": 14498,
+        "2009.0": 56296,
+        "2010.0": 51261,
+        "2011.0": 57602,
+        "2012.0": 54133,
+        "2013.0": 56771,
+        "2014.0": 65998,
+        "2015.0": 74498,
+        "2016.0": 66109,
+        "2017.0": 66020,
+        "2018.0": 72208,
+        "2019.0": 70868,
+        "2020.0": 69035,
+        "2021.0": 73507,
+        "2022.0": 90557,
+        "2023.0": 78121,
+        "2024.0": 25446
       }
     },
     "geospatial_coverage": {

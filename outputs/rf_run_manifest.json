@@ -1,0 +1,58 @@
+{
+  "model_name": "Random Forest",
+  "source_name": "Buffalo Open Data Portal",
+  "date_column": "Open Date",
+  "feature_columns": [
+    "year",
+    "month",
+    "day_of_week",
+    "hour",
+    "Type",
+    "Neighborhood",
+    "Council District",
+    "Status",
+    "Subject"
+  ],
+  "threshold_info": {
+    "fast_max_hours": 40.4,
+    "medium_max_hours": 165.2,
+    "train_start": "2023-09-28",
+    "train_end": "2024-03-25",
+    "test_start": "2024-03-25",
+    "test_end": "2024-05-10"
+  },
+  "metrics": {
+    "model": "Random Forest",
+    "accuracy": 0.5796427697577685,
+    "macro_precision": 0.5752633194254305,
+    "macro_recall": 0.5994133209928784,
+    "macro_f1": 0.5697877379336719,
+    "balanced_accuracy": 0.5994133209928784,
+    "fit_seconds": 2.142774500011001,
+    "tuning_seconds": 44.82711008301703,
+    "total_runtime_seconds": 46.96988458302803,
+    "tuning_method": "RandomizedSearchCV",
+    "cv_splits": 3,
+    "tuning_rows": 25000,
+    "best_cv_score": 0.5916654013700605,
+    "best_params": "{\"classifier__class_weight\": \"balanced_subsample\", \"classifier__max_depth\": 24, \"classifier__max_features\": \"log2\", \"classifier__min_samples_leaf\": 4, \"classifier__min_samples_split\": 5, \"classifier__n_estimators\": 400}",
+    "train_rows": 32692,
+    "test_rows": 8174,
+    "source_name": "Buffalo Open Data Portal",
+    "citation": "Breiman (2001) Random Forests",
+    "fast_max_hours": 40.4,
+    "medium_max_hours": 165.2,
+    "train_start": "2023-09-28",
+    "train_end": "2024-03-25",
+    "test_start": "2024-03-25",
+    "test_end": "2024-05-10"
+  },
+  "tuning_details": {
+    "tuning_method": "RandomizedSearchCV",
+    "cv_splits": 3,
+    "tuning_rows": 25000,
+    "best_cv_score": 0.5916654013700605,
+    "tuning_seconds": 44.82711008301703,
+    "best_params": "{\"classifier__class_weight\": \"balanced_subsample\", \"classifier__max_depth\": 24, \"classifier__max_features\": \"log2\", \"classifier__min_samples_leaf\": 4, \"classifier__min_samples_split\": 5, \"classifier__n_estimators\": 400}"
+  }
+}

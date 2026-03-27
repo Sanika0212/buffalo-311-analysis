@@ -1,0 +1,58 @@
+{
+  "model_name": "KNN Baseline",
+  "source_name": "Buffalo Open Data Portal",
+  "date_column": "Open Date",
+  "feature_columns": [
+    "year",
+    "month",
+    "day_of_week",
+    "hour",
+    "Type",
+    "Neighborhood",
+    "Council District",
+    "Status",
+    "Subject"
+  ],
+  "threshold_info": {
+    "fast_max_hours": 40.4,
+    "medium_max_hours": 165.2,
+    "train_start": "2023-09-28",
+    "train_end": "2024-03-25",
+    "test_start": "2024-03-25",
+    "test_end": "2024-05-10"
+  },
+  "metrics": {
+    "model": "KNN Baseline",
+    "accuracy": 0.5351113286028872,
+    "macro_precision": 0.5343574192896482,
+    "macro_recall": 0.5485283823805598,
+    "macro_f1": 0.5370881612875195,
+    "balanced_accuracy": 0.5485283823805598,
+    "fit_seconds": 0.061671792005654424,
+    "tuning_seconds": 7.168529833958019,
+    "total_runtime_seconds": 7.230201625963673,
+    "tuning_method": "RandomizedSearchCV",
+    "cv_splits": 3,
+    "tuning_rows": 15000,
+    "best_cv_score": 0.5217016072546473,
+    "best_params": "{\"classifier__leaf_size\": 20, \"classifier__n_neighbors\": 31, \"classifier__p\": 1, \"classifier__weights\": \"distance\"}",
+    "train_rows": 32692,
+    "test_rows": 8174,
+    "source_name": "Buffalo Open Data Portal",
+    "citation": "Cover & Hart (1967) Nearest Neighbor",
+    "fast_max_hours": 40.4,
+    "medium_max_hours": 165.2,
+    "train_start": "2023-09-28",
+    "train_end": "2024-03-25",
+    "test_start": "2024-03-25",
+    "test_end": "2024-05-10"
+  },
+  "tuning_details": {
+    "tuning_method": "RandomizedSearchCV",
+    "cv_splits": 3,
+    "tuning_rows": 15000,
+    "best_cv_score": 0.5217016072546473,
+    "tuning_seconds": 7.168529833958019,
+    "best_params": "{\"classifier__leaf_size\": 20, \"classifier__n_neighbors\": 31, \"classifier__p\": 1, \"classifier__weights\": \"distance\"}"
+  }
+}

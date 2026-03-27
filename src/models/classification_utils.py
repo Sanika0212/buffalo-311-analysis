@@ -26,6 +26,7 @@ from sklearn.inspection import permutation_importance
 from sklearn.metrics import (
     accuracy_score,
     balanced_accuracy_score,
+    classification_report,
     confusion_matrix,
     precision_recall_fscore_support,
 )
@@ -404,6 +405,27 @@ def save_tuning_results(search: RandomizedSearchCV, output_stem: str) -> None:
     print(f"Tuning results saved → {output_path}")
 
 
+def save_classification_report_csv(
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    class_names: list[str],
+    output_stem: str,
+) -> None:
+    """Persist per-class precision, recall, and F1 for report tables."""
+    report = classification_report(
+        y_true,
+        y_pred,
+        labels=list(range(len(class_names))),
+        target_names=class_names,
+        output_dict=True,
+        zero_division=0,
+    )
+    report_df = pd.DataFrame(report).T.reset_index().rename(columns={"index": "label"})
+    output_path = OUTPUT_DIR / f"{output_stem}_classification_report.csv"
+    report_df.to_csv(output_path, index=False)
+    print(f"Classification report saved → {output_path}")
+
+
 def tune_pipeline(
     pipeline: Pipeline,
     X_train: pd.DataFrame,
@@ -649,6 +671,12 @@ def train_and_save_classifier(
         class_names=class_names,
         output_stem=output_stem,
         model_name=model_name,
+    )
+    save_classification_report_csv(
+        y_true=y_test,
+        y_pred=y_pred,
+        class_names=class_names,
+        output_stem=output_stem,
     )
 
     model_path = MODEL_DIR / f"{output_stem}_model.pkl"

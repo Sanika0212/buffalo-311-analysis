@@ -1,0 +1,232 @@
+feature,importance
+cat__Type_Streetlights (Req_Serv),0.07461250893096495
+cat__Type_Recycling Tote Replace (Req_Serv),0.06216056115409246
+cat__Subject_Dept of Parking,0.06197672422573735
+cat__Type_Totes Replace (Req_Serv),0.05387790285106357
+cat__Subject_Utilities,0.05370365182804477
+cat__Type_Garbage Missed Pick Up (Req_Serv),0.05036794084038544
+cat__Type_Leaves / Lawn Debris (Req_Serv),0.04549146783076137
+cat__Type_Parking Issues (Req_Serv),0.04392459898484529
+cat__day_of_week_Friday,0.042085170850505976
+cat__Subject_Buffalo Police Department,0.03715752181748966
+cat__Subject_DPIS,0.03141168057697671
+cat__Type_Totes Combo (Req_Serv),0.026207501802301403
+cat__Type_Street Snow Plowing (Req_Serv),0.025025658172425507
+cat__Type_Police Issue (Req_Serv),0.022819556414420405
+num__month,0.022737847374656707
+cat__Type_Recycling Missed Pick Up (Req_Serv),0.021958164397002884
+cat__Type_Missed Pickup 2_Piece Large Trash (Req_Serv),0.021672225417906827
+cat__Type_Housing Violations (Req_Serv),0.021152316637910198
+num__hour,0.02069815577296299
+cat__Subject_Dept of Public Works,0.018334348942439602
+cat__Type_Pot Hole (Req_Serv),0.017585382044970215
+cat__Type_Recycling Tote Deliver (Req_Serv),0.013460541971507797
+cat__Type_Illegal Dumping Curb (Req_Serv),0.010091072210991014
+cat__day_of_week_Saturday,0.009586598757423199
+cat__day_of_week_Tuesday,0.009110037692943227
+cat__Type_Sweeper (Req_Serv),0.008982705337011114
+cat__day_of_week_Monday,0.008847936297317662
+cat__Type_Sidewalks (Req_Serv),0.008128268383193523
+cat__Type_Pick and Pay (Req_Serv),0.007833305718494357
+num__year,0.007521488474436221
+cat__Type_Sign Maintenance (Req_Serv),0.007134642991797289
+cat__Type_Totes Deliver (Req_Serv),0.006735515641590546
+cat__Neighborhood_UNKNOWN,0.0066130186298247835
+cat__day_of_week_Thursday,0.006304993287294415
+cat__Type_Quality of Life Issue (Req_Serv),0.004792944801129536
+cat__Type_Paving (Req_Serv),0.004713622784492309
+cat__day_of_week_Wednesday,0.004209636579664487
+cat__Type_PW Vacant Lot (Req_Serv),0.0038776931962410466
+cat__Type_Totes Audit (Req_Serv),0.0037816920855381396
+cat__Type_Recycling Tote Combo (Req_Serv),0.0036956974774388592
+cat__Council District_Missing,0.003260940154798311
+cat__Type_Sewer (Req_Serv),0.0029639762141697853
+cat__Type_Totes Pickup (Req_Serv),0.002930828083435654
+cat__day_of_week_Sunday,0.002811561538342236
+cat__Subject_Dept of Law,0.002723039170386286
+cat__Type_Pavement Marking Lines (Req_Serv),0.002620344909135678
+cat__Type_Illegal Dumping Street (Req_Serv),0.002605285359117696
+cat__Council District_NORTH,0.0024107726439465743
+cat__Type_Abandoned Vehicles (Req_Serv),0.002172082817671796
+cat__Neighborhood_West Side,0.0020306960615224987
+cat__Type_Buffalo Traffic Violations (Req_Serv),0.002006830032082671
+cat__Council District_LOVEJOY,0.0019905924924564153
+cat__Council District_SOUTH,0.0018106716777203013
+cat__Council District_NIAGARA,0.0017981464383079711
+cat__Council District_UNKNOWN,0.0016441819130183291
+cat__Neighborhood_Hopkins-Tifft,0.0016338687733645745
+cat__Type_Street Salting (Req_Serv),0.0016164128961102305
+cat__Neighborhood_South Park,0.001429210018341878
+cat__Type_Street Flooding (Req_Serv),0.001381335385529213
+cat__Council District_DELAWARE,0.0013463880369499921
+cat__Council District_FILLMORE,0.0013410403469562803
+cat__Type_Excess Trash (Req_Serv),0.001335575392177149
+cat__Type_User Fee (Req_Serv),0.0012922208899290215
+cat__Council District_ELLICOTT,0.0012309487706051937
+cat__Type_FOIL Records EDPIS (Req_Serv),0.0011877406257367936
+cat__Neighborhood_North Park,0.0011323445436954404
+cat__Neighborhood_Genesee-Moselle,0.0011198318333587225
+cat__Council District_MASTEN,0.0010983749391651231
+cat__Neighborhood_Schiller Park,0.0010896477387507594
+cat__Neighborhood_Seneca Babcock,0.0010781283596313857
+cat__Council District_UNIVERSITY,0.0010673631086508494
+cat__Type_Water Issue (Req_Serv),0.0010480968156455386
+cat__Neighborhood_Seneca-Cazenovia,0.0010376014437243218
+cat__Type_Fire Hydrant Issue (Req_Serv),0.0010211486195449166
+cat__Neighborhood_Elmwood Bryant,0.001018051247511095
+cat__Type_Street Snow Plowing Issue (Req_Serv),0.001015375660488311
+cat__Type_Animals (Req_Serv),0.0010153275301012482
+cat__Type_Open311 Housing,0.0009622887355881534
+cat__Type_Tree Removal (Req_SERV),0.0009492000620956562
+cat__Neighborhood_Elmwood Bidwell,0.000944973511856918
+cat__Neighborhood_Broadway Fillmore,0.000942797355164627
+cat__Neighborhood_University Heights,0.0009070833662963801
+cat__Type_Rodents (Req_Serv),0.0008928256021469155
+cat__Type_Signal Out or Flashing (Req_Serv),0.0008589617380407319
+cat__Neighborhood_Upper West Side,0.0008408143584331673
+cat__Neighborhood_Riverside,0.0008153854313201338
+cat__Type_Trash Ordinance Violation (Req_Serv),0.0008121098045261434
+cat__Type_Bulk Trash (Req_Serv),0.000796968714885569
+cat__Type_Basement Flooding (Req_Serv),0.0007700583376956426
+cat__Neighborhood_Lovejoy,0.000755641018333449
+cat__Neighborhood_Kensington-Bailey,0.000702781250107238
+cat__Subject_Office of the Mayor,0.0006754792680943801
+cat__Neighborhood_Allentown,0.0006538727754206046
+cat__Type_Water Tested (Req_Serv),0.0006420350484330314
+cat__Neighborhood_Central,0.000638833301532726
+cat__Neighborhood_Delavan Grider,0.0006008068005116401
+cat__Type_Curbs (Req_Serv),0.0005797901760951663
+cat__Neighborhood_Kaisertown,0.0005445207923311456
+cat__Neighborhood_Parkside,0.0005094367362841741
+cat__Neighborhood_Kenfield,0.0005094154323115616
+cat__Type_PVB Mobile App Issue,0.0004556308311337895
+cat__Type_Recycling Tote Abandon Pickup (Req_Serv),0.00041606631948516124
+cat__Neighborhood_Masten Park,0.00041557686340697186
+cat__Neighborhood_Black Rock,0.00041378372327580766
+cat__Type_Damaged Street Light Pole (Req_Serv),0.00040163059053112795
+cat__Type_Dead Animal Removal (Req_Serv),0.00040065837183931967
+cat__Type_FOIL Records Fire Dept (Req_Serv),0.00039757068857795516
+cat__Neighborhood_Central Park,0.0003906924514376006
+cat__Type_Fallen Tree Blocking RoW (Req_Serv),0.0003899282148510803
+cat__Neighborhood_Lower West Side,0.0003729581743842916
+cat__Neighborhood_Hamlin Park,0.000366710941977381
+cat__Type_Snow Removal Inspection (Req_Serv),0.0003374464826409367
+cat__Type_FOIL Records City Clerk (Req_Serv),0.000336109538304336
+cat__Neighborhood_Grant-Amherst,0.0003311547386937851
+cat__Neighborhood_MLK Park,0.0003076883708813435
+cat__Neighborhood_Fillmore-Leroy,0.0003060166154419222
+cat__Neighborhood_First Ward,0.0002876759631545954
+cat__Subject_Buffalo Municipal Housing Authority,0.00026919755021241566
+cat__Neighborhood_Fruit Belt,0.00023438139495614757
+cat__Type_FOIL Records Assessment & Taxation (Req_Serv),0.0002174533762099325
+cat__Type_Cave In (Req_Serv),0.00020155377030694856
+cat__Type_PVB Pay Station (Req_Serv),0.00019252993578634534
+cat__Type_BMHA Issue (Req_Serv),0.00018529897647524596
+cat__Type_Totes Abandon Pickup (Req_Serv),0.00018157946191227407
+cat__Type_PVB Single Meter (Req_Serv),0.00017813787573951373
+cat__Type_Water_Billing_Meter (Req_Serv),0.00017041583438480215
+cat__Type_Recycling Tote Pickup (Req_Serv),0.0001700012276058675
+cat__Type_Damage from Snow Removal (Req_Serv),0.00014459954129796815
+cat__Neighborhood_Pratt-Willert,0.00014066800919677178
+cat__Type_Illegal Dumping (Req_Serv),0.00013841956869193784
+cat__Type_Tree Planting Request (Req_Serv),0.00013646832205999566
+cat__Type_City Property (Req_Serv),0.00010293354137412123
+cat__Neighborhood_West Hertel,0.00010081750980314002
+cat__Type_Pest (Req_Serv),9.829554693189747e-05
+cat__Type_Fallen Tree Inspection (Req_Serv),9.187375905845804e-05
+cat__Type_Open311 Graffiti,7.932598070728375e-05
+cat__Type_Pest_Private Trap,7.586453638991395e-05
+cat__Type_QRT Other Issue (Req_Serv),7.037781797005773e-05
+cat__Type_Boarding request (Req_Serv),6.426655905054122e-05
+cat__Neighborhood_Ellicott,5.64624455991098e-05
+cat__Type_Tree Trimming Request (Req_Serv),5.198819297425319e-05
+cat__Type_Right of Way Issue (Req_Serv),4.3696656670570496e-05
+cat__Type_Vehicle Blocking Snow Plow (Req_Serv),3.122145059780721e-05
+cat__Type_Christmas Tree (Req_Serv),2.68376578512604e-05
+cat__Type_Illegal Dumping PrivateProperty (Req_Serv),2.426805590174905e-05
+cat__Type_Recycling - Escalated Questions (Req_Serv),2.3569979912381507e-05
+cat__Type_Rental Registration (Req_Serv),2.0913096081961433e-05
+cat__Type_Damage from Street Worker (Req_Serv),1.8743080429214975e-05
+cat__Type_Stump Removal (Req_Serv),1.7233763874048243e-05
+cat__Subject_Office of Strategic Planning,1.5402610726372417e-05
+cat__Type_Basketball Hoop in RoW (Req_Serv),1.0095291892005875e-05
+cat__Type_PW Ongoing Construction (Req_Serv),9.563741383339816e-06
+cat__Type_Inrem Real Estate (Req_Serv),9.515932124943074e-06
+cat__Subject_Buffalo Fire Department,9.28134341521433e-06
+cat__Type_Lead Paint Inspection (Req_Serv),9.09128494925893e-06
+cat__Type_PW Neighborhood Traffic Calming (Req_Serv),6.7246464821560275e-06
+cat__Type_PW Missing Manhole Cover (Req_Serv),6.593746862745971e-06
+cat__Type_Tree Other (Req_Serv),5.2961412777268006e-06
+cat__Type_Totes Report of Removed Broken Tote (Req_Serv),4.9454116661589244e-06
+cat__Type_Other Hole in Road (Req_Serv),4.002709339573625e-06
+cat__Type_QRT Illegal Dumping on Viaduct (Req_Serv),3.7743684468056464e-06
+cat__Type_Taxation Issue (Req_Serv),2.798017018075998e-06
+cat__Type_Graffiti Private Property (Req_Serv),2.707839655081574e-06
+cat__Type_Fire (Req_Serv),2.5937082896745594e-06
+cat__Type_Electrical Issue (Req_Serv),2.5480270732251196e-06
+cat__Subject_Assessment & Taxation,2.3009754275708536e-06
+cat__Type_Engineering Operational (Req_Serv),1.7095621593181752e-06
+cat__Subject_City Clerk,0.0
+cat__Status_Closed,0.0
+cat__Subject_Community Services & Rec. Program.,0.0
+cat__Type_CityHall_CityCourt Maintenance (Req_Serv),0.0
+cat__Type_Waterfront Issues (Req_Serv),0.0
+cat__Type_Tree Trimming Quality Issue (Req_Serv),0.0
+cat__Type_Obscene Private Property (Req_Serv),0.0
+cat__Type_Obscene PW Engineering (Req_Serv),0.0
+cat__Type_Obscene Other (Req_Serv),0.0
+cat__Type_OSP Other Issue (Req_Serv),0.0
+cat__Type_Neighborhood CleanUp (Req_Serv),0.0
+cat__Type_Chicken Coop (Req_Serv),0.0
+cat__Type_City Clerk Issue (Req_Serv),0.0
+cat__Type_City Parks (Req_Serv),0.0
+cat__Type_Great American Clean-Up (Req_Serv),0.0
+cat__Type_Good Neighbor (Req_Serv),0.0
+cat__Type_Fridge (Req_Serv),0.0
+cat__Type_FairHsg Other (Req_Serv),0.0
+cat__Type_Fair Housing Issue (Req_Serv),0.0
+cat__Type_FOIL Records Traffic Violations (Req_Serv),0.0
+cat__Type_FOIL Records Strategic Planning (Req_Serv),0.0
+cat__Type_FOIL Records Real Estate (Req_Serv),0.0
+cat__Type_FOIL Records Planning Board (Req_Serv),0.0
+cat__Type_FOIL Records Parking (Req_Serv),0.0
+cat__Type_FOIL Records Law Dept (Req_Serv),0.0
+cat__Type_FOIL Records Human Resources (Req_Serv),0.0
+cat__Type_FOIL Records Division of Purchase (Req_Serv),0.0
+cat__Type_FOIL Records Civil Service (Req_Serv),0.0
+cat__Type_FOIL Records Citizens Services (Req_Serv),0.0
+cat__Type_FOIL Records AdmFinance_Policy_UrbanAff (Req_Serv),0.0
+cat__Type_FOIL Records Adjudication (Req_Serv),0.0
+cat__Type_Electronic Waste (Req_Serv),0.0
+cat__Type_Dog License Issue (Req_Serv),0.0
+cat__Type_Olmsted Parks (Req_Serv),0.0
+cat__Type_Other Adjudication Issue (Req_Serv),0.0
+cat__Type_PVB Mobile App Ticket,0.0
+cat__Type_Security Deposit (Req_Serv),0.0
+cat__Type_Tree Removal Quality Issue (Req_serv),0.0
+cat__Type_Tree Removal Challenge (Req_Serv),0.0
+cat__Type_Assessment Issue (Req_Serv),0.0
+cat__Type_BFD Fire Prevention (Req_Serv),0.0
+cat__Type_BFD Snow on Hydrant (Req_Serv),0.0
+cat__Type_Special Event Totes (Req_Serv),0.0
+cat__Type_Snow Removal Bus Stop/Shelter (Req_Serv),0.0
+cat__Type_Snow Removal (Req_Serv),0.0
+cat__Type_Signal Timing Issue City (Req_Serv),0.0
+cat__Type_Signal Other Issue (Req_Serv),0.0
+cat__Type_Sign Hazards (Req_Serv),0.0
+cat__Type_Curb - Metal Protruding (Req_Serv),0.0
+cat__Type_Scrap_It Curbside (Req_Serv),0.0
+cat__Type_PVB School-Zone Camera Citations (Req_Serv),0.0
+cat__Type_Schools (Req_Serv),0.0
+cat__Type_Save Our Streets Program (Req_Serv),0.0
+cat__Type_Bridge Issue (Req_Serv),0.0
+cat__Type_Rain Barrels (Req_Serv),0.0
+cat__Type_QRT Snow Removal (Req_Serv),0.0
+cat__Type_Private Property (Req_Serv),0.0
+cat__Type_Building Maintenance (Req_Serv),0.0
+cat__Type_Pools and Splashpads (Req_Serv),0.0
+cat__Type_CBO (Req_Serv),0.0
+cat__Type_Park Garbage Pickup (Req_Serv),0.0
+cat__Type_PW Traffic (Req_Serv),0.0
+cat__Type_PW Engineering (Req_Serv),0.0
+cat__Type_Recreation Center (Req_Serv),0.0

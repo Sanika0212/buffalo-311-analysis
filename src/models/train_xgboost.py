@@ -43,16 +43,34 @@ def main() -> dict[str, object]:
         colsample_bytree=0.85,
         reg_lambda=1.0,
         min_child_weight=3,
+        tree_method="hist",
         eval_metric="mlogloss",
         random_state=RANDOM_STATE,
         n_jobs=-1,
     )
+    tuning_config = {
+        "param_distributions": {
+            "classifier__n_estimators": [200, 300, 350, 450],
+            "classifier__max_depth": [4, 6, 8],
+            "classifier__learning_rate": [0.03, 0.05, 0.08, 0.1],
+            "classifier__subsample": [0.7, 0.85, 1.0],
+            "classifier__colsample_bytree": [0.7, 0.85, 1.0],
+            "classifier__min_child_weight": [1, 3, 5],
+            "classifier__reg_lambda": [0.5, 1.0, 2.0],
+            "classifier__gamma": [0.0, 0.1, 0.3],
+        },
+        "n_iter": 10,
+        "cv_splits": 3,
+        "scoring": "f1_macro",
+        "max_train_rows": 20_000,
+    }
 
     metrics = train_and_save_classifier(
         model_name="XGBoost",
         estimator=estimator,
         output_stem="xgboost",
         citation="Chen & Guestrin (2016) XGBoost",
+        tuning_config=tuning_config,
     )
 
     print("\nDone.")

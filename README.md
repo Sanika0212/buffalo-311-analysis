@@ -42,6 +42,11 @@ python src/eda.py               # Generate all visualizations → outputs/
 ### Phase 2 — Machine Learning
 
 ```bash
+# Classification (Sanika)
+python src/models/train_rf.py            # → outputs/rf_metrics.csv, models/rf_model.pkl
+python src/models/train_xgboost.py       # → outputs/xgboost_metrics.csv, models/xgboost_model.pkl
+python src/models/train_knn_baseline.py  # → outputs/knn_metrics.csv, models/knn_model.pkl
+
 # Time series forecasting (Vaishak)
 python src/models/train_sarima.py      # → outputs/sarima_forecast.png
 python src/models/train_prophet.py     # → outputs/prophet_forecast.png, models/prophet_model.pkl
@@ -139,8 +144,9 @@ buffalo-311-analysis/
 |-----------|------|-------|----------|--------|
 | SARIMA | Time Series | Vaishak | UC1: Seasonal demand | Done — MAPE 11.8% |
 | Prophet | Time Series | Vaishak | UC1: Seasonal demand | Done — MAPE 11.6% |
-| Random Forest | Classification | Sanika | UC3: Hotspot ID | In progress |
-| XGBoost | Gradient Boosting | Sanika | UC1: Resource allocation | In progress |
+| Random Forest | Classification | Sanika | UC3: Hotspot ID | Done — Acc 57.96%, Macro F1 0.570 |
+| XGBoost | Gradient Boosting | Sanika | UC1: Resource allocation | Done — Acc 60.92%, Macro F1 0.588 |
+| KNN Baseline | Classification | Sanika | Comparison baseline | Done — Acc 53.51%, Macro F1 0.537 |
 | K-Means | Clustering | Hariharaa | UC3: Geographic hotspots | In progress |
 | K-NN | Classification | Hariharaa | UC4: Service accountability | In progress |
 | Kruskal-Wallis | Statistical Test | Rohan | UC2: Response disparities | In progress |
@@ -156,6 +162,16 @@ buffalo-311-analysis/
 ![SARIMA Forecast](outputs/sarima_forecast.png)
 ![Prophet Forecast](outputs/prophet_forecast.png)
 ![Prophet Components](outputs/prophet_components.png)
+
+### Classification Performance (chronological test period: Mar 25, 2024 to May 10, 2024)
+
+| Model | Accuracy | Macro Precision | Macro Recall | Macro F1 |
+|-------|----------|-----------------|--------------|----------|
+| XGBoost | 60.92% | 0.603 | 0.618 | 0.588 |
+| Random Forest | 57.96% | 0.575 | 0.599 | 0.570 |
+| KNN Baseline | 53.51% | 0.534 | 0.549 | 0.537 |
+
+Sanika's classification models share the same response-time bucket target, feature family, and chronological 80/20 split so the comparison is directly defensible. Tuned metrics are stored in `outputs/classification_model_comparison.csv` and the ready-to-paste report draft is in `report/sanika_phase2_writeup.md`.
 
 ### MCP Server
 

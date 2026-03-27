@@ -1,0 +1,2 @@
+model,accuracy,macro_precision,macro_recall,macro_f1,balanced_accuracy,fit_seconds,train_rows,test_rows,source_name,citation,fast_max_hours,medium_max_hours,train_start,train_end,test_start,test_end
+Random Forest,0.5721800831906043,0.5656626080270531,0.5914076456646358,0.5602879056075238,0.5914076456646358,0.9752236669883132,32692,8174,Buffalo Open Data Portal,Breiman (2001) Random Forests,40.4,165.2,2023-09-28,2024-03-25,2024-03-25,2024-05-10

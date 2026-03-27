@@ -435,7 +435,7 @@ def save_bucket_distribution_csv(
     frames = []
     for split_name, frame in [("train", train_df), ("test", test_df)]:
         counts = frame["response_time_bucket"].value_counts(dropna=False).reindex(["fast", "medium", "slow"], fill_value=0)
-        split_df = counts.rename("count").reset_index().rename(columns={"index": "bucket"})
+        split_df = counts.rename_axis("bucket").reset_index(name="count")
         split_df["split"] = split_name
         split_df["share"] = split_df["count"] / split_df["count"].sum()
         frames.append(split_df[["split", "bucket", "count", "share"]])

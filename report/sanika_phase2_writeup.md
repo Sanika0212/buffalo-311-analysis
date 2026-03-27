@@ -105,6 +105,7 @@ XGBoost was the best overall classifier in this comparison. It achieved the high
 
 Repo artifacts:
 - `outputs/classification_model_comparison.csv`
+- `outputs/classification_model_comparison.png`
 - `outputs/knn_metrics.csv`
 - `outputs/knn_tuning_results.csv`
 - `outputs/knn_results.png`

@@ -75,6 +75,7 @@ Repeat this template once per algorithm. Keep each algorithm write-up to one pag
 - Compare at least three classification models head-to-head
 - Minimum discussion points: accuracy, precision, recall, F1, training time, interpretability
 - Repo artifact: `outputs/classification_model_comparison.csv`
+- Visual artifact: `outputs/classification_model_comparison.png`
 - Completed models: `Random Forest`, `XGBoost`, `KNN Baseline`
 - Best current model: `XGBoost`
 - Narrative draft: `report/sanika_phase2_writeup.md`

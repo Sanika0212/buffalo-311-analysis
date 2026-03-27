@@ -499,6 +499,15 @@ def save_results_plot(
 ) -> pd.DataFrame:
     """Save a confusion matrix and top feature-importance chart."""
     cm = confusion_matrix(y_true, y_pred, labels=list(range(len(class_names))))
+    cm_df = pd.DataFrame(
+        cm,
+        index=[f"actual_{name}" for name in class_names],
+        columns=[f"predicted_{name}" for name in class_names],
+    )
+    cm_path = OUTPUT_DIR / f"{output_stem}_confusion_matrix.csv"
+    cm_df.to_csv(cm_path, index=True)
+    print(f"Confusion matrix saved → {cm_path}")
+
     importances = compute_permutation_importances(pipeline, X_test=X_test, y_true=y_true)
     top_importances = importances.head(15).sort_values()
 

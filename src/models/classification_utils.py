@@ -11,6 +11,7 @@ These helpers standardize how the Random Forest and XGBoost scripts:
 
 from __future__ import annotations
 
+import json
 import pickle
 import time
 from pathlib import Path
@@ -21,14 +22,16 @@ import pandas as pd
 import seaborn as sns
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
+from sklearn.inspection import permutation_importance
 from sklearn.metrics import (
     accuracy_score,
     balanced_accuracy_score,
     confusion_matrix,
     precision_recall_fscore_support,
 )
+from sklearn.model_selection import RandomizedSearchCV, TimeSeriesSplit
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 RANDOM_STATE = 42
 DEFAULT_MAX_ROWS = 200_000
@@ -305,20 +308,22 @@ def split_and_bucket(
     return train_df, test_df, threshold_info
 
 
-def build_preprocessor(feature_columns: list[str]) -> ColumnTransformer:
+def build_preprocessor(
+    feature_columns: list[str],
+    scale_numeric: bool = False,
+) -> ColumnTransformer:
     """Build the shared preprocessing pipeline for both classifiers."""
     numeric_features = [col for col in feature_columns if col in {"year", "month", "hour"}]
     categorical_features = [col for col in feature_columns if col not in numeric_features]
+    numeric_steps = [("imputer", SimpleImputer(strategy="median"))]
+    if scale_numeric:
+        numeric_steps.append(("scaler", StandardScaler()))
 
     return ColumnTransformer(
         transformers=[
             (
                 "num",
-                Pipeline(
-                    steps=[
-                        ("imputer", SimpleImputer(strategy="median")),
-                    ]
-                ),
+                Pipeline(steps=numeric_steps),
                 numeric_features,
             ),
             (
@@ -335,8 +340,135 @@ def build_preprocessor(feature_columns: list[str]) -> ColumnTransformer:
     )
 
 
+def build_model_pipeline(
+    feature_columns: list[str],
+    estimator,
+    scale_numeric: bool = False,
+) -> Pipeline:
+    """Create a reusable preprocessing + classifier pipeline."""
+    return Pipeline(
+        steps=[
+            ("preprocessor", build_preprocessor(feature_columns, scale_numeric=scale_numeric)),
+            ("classifier", estimator),
+        ]
+    )
+
+
+def compute_permutation_importances(
+    pipeline: Pipeline,
+    X_test: pd.DataFrame,
+    y_true: np.ndarray,
+) -> pd.Series:
+    """Measure importance on raw input features so all classifiers are comparable."""
+    sample_X = X_test
+    sample_y = y_true
+
+    if len(X_test) > 1_500:
+        sample_idx = np.linspace(0, len(X_test) - 1, 1_500, dtype=int)
+        sample_X = X_test.iloc[sample_idx].copy()
+        sample_y = y_true[sample_idx]
+
+    importance = permutation_importance(
+        pipeline,
+        sample_X,
+        sample_y,
+        scoring="f1_macro",
+        n_repeats=5,
+        random_state=RANDOM_STATE,
+        n_jobs=1,
+    )
+
+    return (
+        pd.Series(importance.importances_mean, index=sample_X.columns)
+        .fillna(0.0)
+        .sort_values(ascending=False)
+    )
+
+
+def save_tuning_results(search: RandomizedSearchCV, output_stem: str) -> None:
+    """Persist the top search results for the report appendix."""
+    results = pd.DataFrame(search.cv_results_)
+    columns = [
+        "rank_test_score",
+        "mean_test_score",
+        "std_test_score",
+        "mean_fit_time",
+        "std_fit_time",
+        "params",
+    ]
+    available = [col for col in columns if col in results.columns]
+    summary = results[available].sort_values("rank_test_score").head(10)
+
+    output_path = OUTPUT_DIR / f"{output_stem}_tuning_results.csv"
+    summary.to_csv(output_path, index=False)
+    print(f"Tuning results saved → {output_path}")
+
+
+def tune_pipeline(
+    pipeline: Pipeline,
+    X_train: pd.DataFrame,
+    y_train: np.ndarray,
+    tuning_config: dict[str, object] | None,
+    output_stem: str,
+) -> tuple[Pipeline, dict[str, object]]:
+    """Run a lightweight time-aware random search before the final fit."""
+    if not tuning_config:
+        return pipeline, {
+            "tuning_method": "none",
+            "cv_splits": 0,
+            "tuning_rows": len(X_train),
+            "best_cv_score": np.nan,
+            "tuning_seconds": 0.0,
+            "best_params": "",
+        }
+
+    max_train_rows = int(tuning_config.get("max_train_rows", len(X_train)))
+    if len(X_train) > max_train_rows:
+        X_tune = X_train.iloc[-max_train_rows:].copy()
+        y_tune = y_train[-max_train_rows:]
+        print(f"Tuning on the most recent {len(X_tune):,} training rows.")
+    else:
+        X_tune = X_train
+        y_tune = y_train
+
+    cv_splits = int(tuning_config.get("cv_splits", 3))
+    search = RandomizedSearchCV(
+        estimator=pipeline,
+        param_distributions=tuning_config["param_distributions"],
+        n_iter=int(tuning_config.get("n_iter", 8)),
+        scoring=str(tuning_config.get("scoring", "f1_macro")),
+        cv=TimeSeriesSplit(n_splits=cv_splits),
+        n_jobs=1,
+        refit=False,
+        random_state=RANDOM_STATE,
+        verbose=1,
+    )
+
+    print(
+        f"Running RandomizedSearchCV for {output_stem} "
+        f"({search.n_iter} candidates, {cv_splits} time-aware folds)..."
+    )
+    started = time.perf_counter()
+    search.fit(X_tune, y_tune)
+    tuning_seconds = time.perf_counter() - started
+
+    save_tuning_results(search, output_stem)
+    best_params = json.dumps(search.best_params_, sort_keys=True)
+    print(f"Best params → {best_params}")
+
+    return pipeline.set_params(**search.best_params_), {
+        "tuning_method": "RandomizedSearchCV",
+        "cv_splits": cv_splits,
+        "tuning_rows": len(X_tune),
+        "best_cv_score": float(search.best_score_),
+        "tuning_seconds": tuning_seconds,
+        "best_params": best_params,
+    }
+
+
 def save_results_plot(
     pipeline: Pipeline,
+    X_test: pd.DataFrame,
     y_true: np.ndarray,
     y_pred: np.ndarray,
     class_names: list[str],
@@ -345,11 +477,7 @@ def save_results_plot(
 ) -> pd.DataFrame:
     """Save a confusion matrix and top feature-importance chart."""
     cm = confusion_matrix(y_true, y_pred, labels=list(range(len(class_names))))
-    model = pipeline.named_steps["classifier"]
-    preprocessor = pipeline.named_steps["preprocessor"]
-
-    feature_names = preprocessor.get_feature_names_out()
-    importances = pd.Series(model.feature_importances_, index=feature_names).sort_values(ascending=False)
+    importances = compute_permutation_importances(pipeline, X_test=X_test, y_true=y_true)
     top_importances = importances.head(15).sort_values()
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.5))
@@ -368,8 +496,8 @@ def save_results_plot(
     axes[0].set_ylabel("Actual Bucket")
 
     axes[1].barh(top_importances.index, top_importances.values, color="#2C5F8A")
-    axes[1].set_title(f"{model_name} Top Feature Importances")
-    axes[1].set_xlabel("Importance")
+    axes[1].set_title(f"{model_name} Top Permutation Importances")
+    axes[1].set_xlabel("Mean Macro-F1 Decrease")
 
     plt.tight_layout()
     plot_path = OUTPUT_DIR / f"{output_stem}_results.png"
@@ -412,6 +540,13 @@ def update_comparison_table() -> None:
         "macro_f1",
         "balanced_accuracy",
         "fit_seconds",
+        "tuning_seconds",
+        "total_runtime_seconds",
+        "tuning_method",
+        "cv_splits",
+        "tuning_rows",
+        "best_cv_score",
+        "best_params",
         "train_rows",
         "test_rows",
         "train_start",
@@ -434,6 +569,8 @@ def train_and_save_classifier(
     output_stem: str,
     citation: str,
     max_rows: int = DEFAULT_MAX_ROWS,
+    tuning_config: dict[str, object] | None = None,
+    scale_numeric: bool = False,
 ) -> dict[str, object]:
     """Train, evaluate, plot, and serialize a classification model."""
     model_df, metadata = prepare_classification_dataframe(max_rows=max_rows)
@@ -456,11 +593,17 @@ def train_and_save_classifier(
     y_train = train_df["target_code"].to_numpy()
     y_test = test_df["target_code"].to_numpy()
 
-    pipeline = Pipeline(
-        steps=[
-            ("preprocessor", build_preprocessor(feature_columns)),
-            ("classifier", estimator),
-        ]
+    pipeline = build_model_pipeline(
+        feature_columns=feature_columns,
+        estimator=estimator,
+        scale_numeric=scale_numeric,
+    )
+    pipeline, tuning_details = tune_pipeline(
+        pipeline=pipeline,
+        X_train=X_train,
+        y_train=y_train,
+        tuning_config=tuning_config,
+        output_stem=output_stem,
     )
 
     print(f"Fitting {model_name}...")
@@ -484,6 +627,13 @@ def train_and_save_classifier(
         "macro_f1": f1,
         "balanced_accuracy": balanced_accuracy_score(y_test, y_pred),
         "fit_seconds": fit_seconds,
+        "tuning_seconds": tuning_details["tuning_seconds"],
+        "total_runtime_seconds": fit_seconds + tuning_details["tuning_seconds"],
+        "tuning_method": tuning_details["tuning_method"],
+        "cv_splits": tuning_details["cv_splits"],
+        "tuning_rows": tuning_details["tuning_rows"],
+        "best_cv_score": tuning_details["best_cv_score"],
+        "best_params": tuning_details["best_params"],
         "train_rows": len(train_df),
         "test_rows": len(test_df),
         "source_name": metadata["source_name"],
@@ -493,6 +643,7 @@ def train_and_save_classifier(
 
     save_results_plot(
         pipeline=pipeline,
+        X_test=X_test,
         y_true=y_test,
         y_pred=y_pred,
         class_names=class_names,
@@ -508,6 +659,7 @@ def train_and_save_classifier(
                 "metrics": metrics,
                 "feature_columns": feature_columns,
                 "class_names": class_names,
+                "tuning_details": tuning_details,
             },
             handle,
         )

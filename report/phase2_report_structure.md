@@ -1,6 +1,6 @@
 # Phase 2 Report Structure
 
-This local outline mirrors the report setup assigned to Sanika in the task-division plan. The actual Google Doc is still external to the repo, but this file gives the team a single source of truth for ordering, section scope, and the Appendix C write-up format.
+This local outline mirrors the report setup assigned to Sanika in the task-division plan. The shared Google Doc is still external to the repo, but the repo now also includes a ready-to-paste draft in `report/sanika_phase2_writeup.md` plus the tuned comparison artifacts in `outputs/`.
 
 ## Required Order
 
@@ -59,21 +59,25 @@ Repeat this template once per algorithm. Keep each algorithm write-up to one pag
 ### Random Forest
 
 - Script: `src/models/train_rf.py`
-- Deliverables: metrics CSV, confusion matrix, feature-importance chart, model artifact
+- Deliverables: metrics CSV, tuning-results CSV, confusion matrix, feature-importance chart, model artifact
 - Citation: Breiman (2001)
+- Current result: accuracy `0.580`, macro F1 `0.570`
 
 ### XGBoost
 
 - Script: `src/models/train_xgboost.py`
-- Deliverables: metrics CSV, confusion matrix, feature-importance chart, model artifact
+- Deliverables: metrics CSV, tuning-results CSV, confusion matrix, feature-importance chart, model artifact
 - Citation: Chen and Guestrin (2016)
+- Current result: accuracy `0.609`, macro F1 `0.588`
 
 ### Algorithm Comparison
 
 - Compare at least three classification models head-to-head
 - Minimum discussion points: accuracy, precision, recall, F1, training time, interpretability
 - Repo artifact: `outputs/classification_model_comparison.csv`
-- Add teammate metrics when `K-NN` results are available
+- Completed models: `Random Forest`, `XGBoost`, `KNN Baseline`
+- Best current model: `XGBoost`
+- Narrative draft: `report/sanika_phase2_writeup.md`
 
 ## Dead Ends
 
@@ -84,4 +88,4 @@ Repeat this template once per algorithm. Keep each algorithm write-up to one pag
 
 - Submit the required `.txt` file with the GitHub URL and Google Doc link
 - Keep commit messages meaningful
-- Do one final formatting pass in the shared Google Doc before submission
+- Paste the repo-ready draft from `report/sanika_phase2_writeup.md` into the shared Google Doc, then do one final formatting pass before submission

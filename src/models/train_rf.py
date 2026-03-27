@@ -35,12 +35,27 @@ def main() -> dict[str, object]:
         n_jobs=-1,
         random_state=RANDOM_STATE,
     )
+    tuning_config = {
+        "param_distributions": {
+            "classifier__n_estimators": [200, 300, 400, 500],
+            "classifier__max_depth": [10, 14, 18, 24, None],
+            "classifier__min_samples_split": [2, 5, 10, 20],
+            "classifier__min_samples_leaf": [1, 2, 4, 8],
+            "classifier__max_features": ["sqrt", "log2", 0.7],
+            "classifier__class_weight": ["balanced", "balanced_subsample", None],
+        },
+        "n_iter": 10,
+        "cv_splits": 3,
+        "scoring": "f1_macro",
+        "max_train_rows": 25_000,
+    }
 
     metrics = train_and_save_classifier(
         model_name="Random Forest",
         estimator=estimator,
         output_stem="rf",
         citation="Breiman (2001) Random Forests",
+        tuning_config=tuning_config,
     )
 
     print("\nDone.")

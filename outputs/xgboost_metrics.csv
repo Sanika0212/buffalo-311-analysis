@@ -1,0 +1,2 @@
+model,accuracy,macro_precision,macro_recall,macro_f1,balanced_accuracy,fit_seconds,train_rows,test_rows,source_name,citation,fast_max_hours,medium_max_hours,train_start,train_end,test_start,test_end
+XGBoost,0.6076584291656472,0.6025923675117438,0.6164276233870646,0.5857410901296922,0.6164276233870646,1.4944407910224982,32692,8174,Buffalo Open Data Portal,Chen & Guestrin (2016) XGBoost,40.4,165.2,2023-09-28,2024-03-25,2024-03-25,2024-05-10

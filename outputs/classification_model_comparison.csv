@@ -1,0 +1,3 @@
+model,accuracy,macro_precision,macro_recall,macro_f1,balanced_accuracy,fit_seconds,train_rows,test_rows,train_start,train_end,test_start,test_end,source_name,citation,fast_max_hours,medium_max_hours
+Random Forest,0.5721800831906043,0.5656626080270531,0.5914076456646358,0.5602879056075238,0.5914076456646358,0.9752236669883132,32692,8174,2023-09-28,2024-03-25,2024-03-25,2024-05-10,Buffalo Open Data Portal,Breiman (2001) Random Forests,40.4,165.2
+XGBoost,0.6076584291656472,0.6025923675117438,0.6164276233870646,0.5857410901296922,0.6164276233870646,1.4944407910224982,32692,8174,2023-09-28,2024-03-25,2024-03-25,2024-05-10,Buffalo Open Data Portal,Chen & Guestrin (2016) XGBoost,40.4,165.2

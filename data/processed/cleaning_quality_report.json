@@ -1,5 +1,5 @@
 {
-  "report_generated_at": "2026-03-27T00:39:14.503960",
+  "report_generated_at": "2026-03-26T23:26:23.991267",
   "initial_rows": 1284936,
   "final_rows": 1042929,
   "final_columns": 39,
@@ -13,7 +13,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 5.5192
+        "execution_time_seconds": 2.1209
       }
     },
     {
@@ -25,7 +25,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 15.8708,
+        "execution_time_seconds": 4.5149,
         "datetime_columns_available": [
           "Open Date",
           "Closed Date",
@@ -42,25 +42,25 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 1.699,
+        "execution_time_seconds": 0.6283,
         "columns_dropped": [
           "PoliceDistrict",
+          "Address Line 2",
           "StatusDescription",
           "PlanningNeighborhood",
-          "Duplicate Request",
-          "AssessedStreet",
-          "CaseNumber",
-          "Assessed Number",
-          "Created Date",
-          "Department",
-          "Address Line 2",
-          "Street",
           "Zip",
-          "Secondary Street",
+          "Department",
+          "Assessed Number",
+          "Duplicate Request",
+          "Street",
+          "Created Date",
+          "CaseNumber",
           "Division",
-          "PropertyID",
+          "ReportedLocation",
+          "Secondary Street",
+          "AssessedStreet",
           "PlanningSector",
-          "ReportedLocation"
+          "PropertyID"
         ]
       }
     },
@@ -73,7 +73,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 15.7915
+        "execution_time_seconds": 6.0586
       }
     },
     {
@@ -85,7 +85,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.2196
+        "execution_time_seconds": 0.0624
       }
     },
     {
@@ -97,7 +97,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.0153
+        "execution_time_seconds": 0.0037
       }
     },
     {
@@ -109,7 +109,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.0618,
+        "execution_time_seconds": 0.0209,
         "columns_added": [
           "response_time_hours"
         ]
@@ -124,12 +124,12 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.3233,
+        "execution_time_seconds": 0.1781,
         "columns_added": [
-          "day_of_week",
-          "month",
           "hour",
-          "year"
+          "month",
+          "year",
+          "day_of_week"
         ]
       }
     },
@@ -142,7 +142,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.0166,
+        "execution_time_seconds": 0.0085,
         "valid_coordinates_remaining": 177572,
         "coordinates_invalidated": 1107364
       }
@@ -156,7 +156,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 2.5605
+        "execution_time_seconds": 0.9492
       }
     },
     {
@@ -168,7 +168,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.3525
+        "execution_time_seconds": 0.1416
       }
     },
     {
@@ -180,7 +180,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.9324,
+        "execution_time_seconds": 0.3273,
         "valid_zipcodes": 1034308,
         "invalid_zipcodes": 250628
       }
@@ -194,7 +194,7 @@
       "pct_dropped_this_step": 12.1143,
       "pct_of_initial_data": 12.1143,
       "details": {
-        "execution_time_seconds": 0.5874
+        "execution_time_seconds": 0.2831
       }
     },
     {
@@ -206,7 +206,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.1678
+        "execution_time_seconds": 0.0578
       }
     },
     {
@@ -218,7 +218,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 19.7037
+        "execution_time_seconds": 6.419
       }
     },
     {
@@ -230,7 +230,7 @@
       "pct_dropped_this_step": 0.0,
       "pct_of_initial_data": 0.0,
       "details": {
-        "execution_time_seconds": 0.0112
+        "execution_time_seconds": 0.0009
       }
     },
     {
@@ -242,7 +242,7 @@
       "pct_dropped_this_step": 7.6461,
       "pct_of_initial_data": 6.7199,
       "details": {
-        "execution_time_seconds": 61.6167
+        "execution_time_seconds": 19.483
       }
     }
   ],
@@ -251,22 +251,22 @@
       "operation": "dropped",
       "columns": [
         "PoliceDistrict",
+        "Address Line 2",
         "StatusDescription",
         "PlanningNeighborhood",
-        "Duplicate Request",
-        "AssessedStreet",
-        "CaseNumber",
-        "Assessed Number",
-        "Created Date",
-        "Department",
-        "Address Line 2",
-        "Street",
         "Zip",
-        "Secondary Street",
+        "Department",
+        "Assessed Number",
+        "Duplicate Request",
+        "Street",
+        "Created Date",
+        "CaseNumber",
         "Division",
-        "PropertyID",
+        "ReportedLocation",
+        "Secondary Street",
+        "AssessedStreet",
         "PlanningSector",
-        "ReportedLocation"
+        "PropertyID"
       ],
       "details": "Removed in drop_high_null_columns"
     },
@@ -280,10 +280,10 @@
     {
       "operation": "added",
       "columns": [
-        "day_of_week",
-        "month",
         "hour",
-        "year"
+        "month",
+        "year",
+        "day_of_week"
       ],
       "details": "Added in extract_temporal_features"
     }
@@ -294,7 +294,7 @@
     "drop_rate_pct": 18.83,
     "total_cleaning_steps": 17,
     "steps_with_row_drops": 2,
-    "pipeline_execution_time_seconds": 161.09,
+    "pipeline_execution_time_seconds": 54.22,
     "top_drop_contributors": [
       {
         "step": "remove_duplicate_case_ref_1",

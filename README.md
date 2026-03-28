@@ -3,7 +3,7 @@
 **Course:** EAS 587 — Spring 2026
 **Team:** Vaishak G Kumar · Sanika Najan · Hariharaa Sudan S · Rohan Marar
 **Phase 1:** Data Acquisition, Cleaning & EDA — complete
-**Phase 2:** Machine Learning & Forecasting — in progress (due March 27, 2026)
+**Phase 2:** Machine Learning & Forecasting — complete
 
 ---
 
@@ -147,10 +147,10 @@ buffalo-311-analysis/
 | Random Forest | Classification | Sanika | UC3: Hotspot ID | Done — Acc 57.96%, Macro F1 0.570 |
 | XGBoost | Gradient Boosting | Sanika | UC1: Resource allocation | Done — Acc 60.92%, Macro F1 0.588 |
 | KNN Baseline | Classification | Sanika | Comparison baseline | Done — Acc 53.51%, Macro F1 0.537 |
-| K-Means | Clustering | Hariharaa | UC3: Geographic hotspots | In progress |
-| K-NN | Classification | Hariharaa | UC4: Service accountability | In progress |
-| Kruskal-Wallis | Statistical Test | Rohan | UC2: Response disparities | In progress |
-| Chi-Square | Statistical Test | Rohan | UC2: Equity gaps | In progress |
+| K-Means | Clustering | Hariharaa | UC3: Geographic hotspots | Done — k=3, silhouette 0.449 |
+| K-NN | Classification | Hariharaa | UC4: Service accountability | Done — Acc 53.51%, Macro F1 0.537 |
+| Kruskal-Wallis | Statistical Test | Rohan | UC2: Response disparities | Done — H=7240, p<0.001 |
+| Chi-Square | Statistical Test | Rohan | UC2: Equity gaps | Done — χ²=8677, p<0.001 |
 
 ### Time Series Performance (test period: 2022–2023)
 

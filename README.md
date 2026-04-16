@@ -4,6 +4,7 @@
 **Team:** Vaishak G Kumar · Sanika Najan · Hariharaa Sudan S · Rohan Marar
 **Phase 1:** Data Acquisition, Cleaning & EDA — complete
 **Phase 2:** Machine Learning & Forecasting — complete
+**Phase 3:** Apache Spark, Delta Lake & Databricks — in progress
 
 ---
 
@@ -69,6 +70,13 @@ buffalo-311-analysis/
 │   ├── raw/                        # Downloaded CSVs (not committed, >50MB)
 │   └── processed/
 │       └── cleaning_quality_report.json
+├── notebooks/
+│   └── databricks/                 # Phase 3: Databricks notebooks
+│       ├── 01_bronze_layer.ipynb   # Raw data ingestion → bronze_buffalo311
+│       ├── 02_silver_layer.ipynb   # Cleaning & transforms → silver_buffalo311
+│       ├── 03_gold_layer.ipynb     # Aggregates & features → gold_* tables
+│       ├── 04_mllib_models.ipynb   # Spark MLlib: RF, GBT, LinearRegression
+│       └── 05_additional_data.ipynb # Weather integration & combined model
 ├── slides/
 │   └── Buffalo 311 Workshop Slides.pptx
 ├── report/
@@ -190,6 +198,85 @@ See [`src/mcp/README.md`](src/mcp/README.md) for Claude Desktop configuration an
 
 ---
 
+## Phase 3: Databricks & Delta Lake
+
+### Overview
+
+Phase 3 migrates the analysis pipeline to **Apache Spark** on **Databricks**, implementing the **Medallion Architecture** (Bronze → Silver → Gold) with **Delta Lake** for ACID transactions and versioning.
+
+### Databricks Setup
+
+1. **Workspace Access:** [Databricks Community Edition](https://community.cloud.databricks.com/) or university-provided workspace
+2. **Cluster:** Databricks Runtime 14.x+ with Delta Lake pre-installed
+3. **Data Upload:** Upload `311_merged.csv` to DBFS via Data > Add Data > Upload File
+
+### Data Upload Instructions
+
+```bash
+# Option 1: Download locally first, then upload via Databricks UI
+python src/data_collection.py  # Downloads ~350MB to data/raw/
+
+# Then in Databricks:
+# 1. Go to Data > Add Data > Upload File
+# 2. Upload data/processed/311_merged.csv (or data/raw/buffalo_311_merged.csv)
+# 3. Note the DBFS path (e.g., dbfs:/FileStore/tables/buffalo_311_merged.csv)
+```
+
+### Notebook Run Order
+
+Run notebooks sequentially in Databricks:
+
+| # | Notebook | Description | Owner | Output |
+|---|----------|-------------|-------|--------|
+| 1 | `01_bronze_layer.ipynb` | Ingest raw 311 data | Vaishak | `bronze_buffalo311` Delta table |
+| 2 | `02_silver_layer.ipynb` | Clean and transform | Sanika | `silver_buffalo311` Delta table |
+| 3 | `03_gold_layer.ipynb` | Business aggregates & features | Sanika | `gold_response_metrics`, `gold_demand_forecast_features` |
+| 4 | `04_mllib_models.ipynb` | Spark MLlib models | Hariharaa | Trained models + comparison table |
+| 5 | `05_additional_data.ipynb` | Weather data integration | Rohan | Combined model + insights |
+
+### Medallion Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                        MEDALLION ARCHITECTURE                        │
+├─────────────────┬─────────────────────┬─────────────────────────────┤
+│   BRONZE        │      SILVER         │          GOLD               │
+│   (Raw)         │    (Cleaned)        │      (Business)             │
+├─────────────────┼─────────────────────┼─────────────────────────────┤
+│ buffalo_311.csv │ Null handling       │ Response time metrics       │
+│       ↓         │ Type casting        │ Monthly demand aggregates   │
+│ bronze_buffalo  │ Deduplication       │ Neighborhood equity scores  │
+│     311         │ Standardization     │ ML feature tables           │
+│                 │       ↓             │              ↓              │
+│                 │ silver_buffalo311   │ gold_response_metrics       │
+│                 │                     │ gold_demand_features        │
+└─────────────────┴─────────────────────┴─────────────────────────────┘
+```
+
+### Delta Lake Features Used
+
+- **ACID Transactions:** Reliable writes with rollback capability
+- **Schema Enforcement:** Prevent bad data from corrupting tables
+- **Time Travel:** Query previous versions of data
+- **Audit History:** Track all changes with `DESCRIBE HISTORY`
+
+### Quick Start (Databricks)
+
+```python
+# In Databricks notebook
+# Read Bronze table
+df = spark.read.format("delta").table("bronze_buffalo311")
+df.count()
+
+# Query with SQL
+spark.sql("SELECT * FROM bronze_buffalo311 LIMIT 10").show()
+
+# Time travel (query previous version)
+spark.read.format("delta").option("versionAsOf", 0).table("bronze_buffalo311")
+```
+
+---
+
 ## Data Sources
 
 | Dataset | Records | Period | Link |
@@ -201,12 +288,12 @@ See [`src/mcp/README.md`](src/mcp/README.md) for Claude Desktop configuration an
 
 ## Team
 
-| Member | GitHub | Phase 2 Role |
+| Member | GitHub | Phase 3 Role |
 |--------|--------|--------------|
-| Vaishak G Kumar | [@Gustav-Proxi](https://github.com/Gustav-Proxi) | SARIMA + Prophet + MCP + README |
-| Sanika Najan | [@Sanika0212](https://github.com/Sanika0212) | RF + XGBoost + Report Structure |
-| Hariharaa Sudan S | [@Hariharaa13](https://github.com/Hariharaa13) | K-Means + K-NN + Visualizations |
-| Rohan Marar | [@Rohan5manza](https://github.com/Rohan5manza) | Statistical Tests + Design Decisions |
+| Vaishak G Kumar | [@Gustav-Proxi](https://github.com/Gustav-Proxi) | Bronze Layer + Workspace Setup + README |
+| Sanika Najan | [@Sanika0212](https://github.com/Sanika0212) | Silver Layer + Gold Layer |
+| Hariharaa Sudan S | [@Hariharaa13](https://github.com/Hariharaa13) | Spark MLlib Models |
+| Rohan Marar | [@Rohan5manza](https://github.com/Rohan5manza) | Additional Data + Summary Report |
 
 ---
 

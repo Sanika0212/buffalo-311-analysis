@@ -7,6 +7,7 @@ This runbook documents Sanika Najan's assigned Phase 3 notebooks: the Silver and
 - Run `01_bronze_layer.ipynb` first.
 - Confirm the Delta table `workspace.default.bronze_buffalo311` exists.
 - Use a Databricks Runtime with Delta Lake enabled.
+- Silver and Gold notebooks write managed Unity Catalog tables with `saveAsTable`; they do not write to Public DBFS root paths such as `dbfs:/delta/...`.
 
 ## Run Order
 

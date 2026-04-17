@@ -72,9 +72,9 @@ buffalo-311-analysis/
 │       └── cleaning_quality_report.json
 ├── notebooks/
 │   └── databricks/                 # Phase 3: Databricks notebooks
-│       ├── 01_bronze_layer.ipynb   # Raw data ingestion → bronze_buffalo311
-│       ├── 02_silver_layer.ipynb   # Cleaning & transforms → silver_buffalo311
-│       ├── 03_gold_layer.ipynb     # Aggregates & features → gold_* tables
+│       ├── 01_bronze_layer.ipynb   # Raw data ingestion → workspace.default.bronze_buffalo311
+│       ├── 02_silver_layer.ipynb   # Cleaning & transforms → workspace.default.silver_buffalo311
+│       ├── 03_gold_layer.ipynb     # Aggregates & features → workspace.default.gold_* tables
 │       ├── 04_mllib_models.ipynb   # Spark MLlib: RF, GBT, LinearRegression
 │       └── 05_additional_data.ipynb # Weather integration & combined model
 ├── slides/
@@ -228,30 +228,28 @@ Run notebooks sequentially in Databricks:
 
 | # | Notebook | Description | Owner | Output |
 |---|----------|-------------|-------|--------|
-| 1 | `01_bronze_layer.ipynb` | Ingest raw 311 data | Vaishak | `bronze_buffalo311` Delta table |
-| 2 | `02_silver_layer.ipynb` | Clean and transform | Sanika | `silver_buffalo311` Delta table |
-| 3 | `03_gold_layer.ipynb` | Business aggregates & features | Sanika | `gold_response_metrics`, `gold_demand_forecast_features`, `gold_neighborhood_equity_features`, `gold_mllib_feature_set` |
+| 1 | `01_bronze_layer.ipynb` | Ingest raw 311 data | Vaishak | `workspace.default.bronze_buffalo311` Delta table |
+| 2 | `02_silver_layer.ipynb` | Clean and transform | Sanika | `workspace.default.silver_buffalo311` Delta table |
+| 3 | `03_gold_layer.ipynb` | Business aggregates & features | Sanika | `workspace.default.gold_response_metrics`, `workspace.default.gold_demand_forecast_features`, `workspace.default.gold_neighborhood_equity_features`, `workspace.default.gold_mllib_feature_set` |
 | 4 | `04_mllib_models.ipynb` | Spark MLlib models | Hariharaa | Trained models + comparison table |
 | 5 | `05_additional_data.ipynb` | Weather data integration | Rohan | Combined model + insights |
 
 ### Medallion Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        MEDALLION ARCHITECTURE                        │
-├─────────────────┬─────────────────────┬─────────────────────────────┤
-│   BRONZE        │      SILVER         │          GOLD               │
-│   (Raw)         │    (Cleaned)        │      (Business)             │
-├─────────────────┼─────────────────────┼─────────────────────────────┤
-│ buffalo_311.csv │ Null handling       │ Response time metrics       │
-│       ↓         │ Type casting        │ Monthly demand aggregates   │
-│ bronze_buffalo  │ Deduplication       │ Neighborhood equity scores  │
-│     311         │ Standardization     │ ML feature tables           │
-│                 │       ↓             │              ↓              │
-│                 │ silver_buffalo311   │ gold_response_metrics       │
-│                 │                     │ gold_demand_features        │
-│                 │                     │ gold_equity_features        │
-└─────────────────┴─────────────────────┴─────────────────────────────┘
+Bronze
+  workspace.default.bronze_buffalo311
+      |
+      v
+Silver
+  workspace.default.silver_buffalo311
+      |
+      v
+Gold
+  workspace.default.gold_response_metrics
+  workspace.default.gold_demand_forecast_features
+  workspace.default.gold_neighborhood_equity_features
+  workspace.default.gold_mllib_feature_set
 ```
 
 ### Delta Lake Features Used
@@ -266,14 +264,14 @@ Run notebooks sequentially in Databricks:
 ```python
 # In Databricks notebook
 # Read Bronze table
-df = spark.read.format("delta").table("bronze_buffalo311")
+df = spark.read.format("delta").table("workspace.default.bronze_buffalo311")
 df.count()
 
 # Query with SQL
-spark.sql("SELECT * FROM bronze_buffalo311 LIMIT 10").show()
+spark.sql("SELECT * FROM workspace.default.bronze_buffalo311 LIMIT 10").show()
 
 # Time travel (query previous version)
-spark.read.format("delta").option("versionAsOf", 0).table("bronze_buffalo311")
+spark.read.format("delta").option("versionAsOf", 0).table("workspace.default.bronze_buffalo311")
 ```
 
 ---

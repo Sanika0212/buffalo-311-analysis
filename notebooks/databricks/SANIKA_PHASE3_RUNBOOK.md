@@ -5,7 +5,7 @@ This runbook documents Sanika Najan's assigned Phase 3 notebooks: the Silver and
 ## Prerequisites
 
 - Run `01_bronze_layer.ipynb` first.
-- Confirm the Delta table `bronze_buffalo311` exists.
+- Confirm the Delta table `workspace.default.bronze_buffalo311` exists.
 - Use a Databricks Runtime with Delta Lake enabled.
 
 ## Run Order
@@ -15,9 +15,9 @@ This runbook documents Sanika Najan's assigned Phase 3 notebooks: the Silver and
 
 ## Silver Layer Output
 
-`02_silver_layer.ipynb` reads `bronze_buffalo311` and writes:
+`02_silver_layer.ipynb` reads `workspace.default.bronze_buffalo311` and writes:
 
-- `silver_buffalo311`
+- `workspace.default.silver_buffalo311`
 
 Main transformations:
 
@@ -30,12 +30,12 @@ Main transformations:
 
 ## Gold Layer Output
 
-`03_gold_layer.ipynb` reads `silver_buffalo311` and writes:
+`03_gold_layer.ipynb` reads `workspace.default.silver_buffalo311` and writes:
 
-- `gold_response_metrics`
-- `gold_demand_forecast_features`
-- `gold_neighborhood_equity_features`
-- `gold_mllib_feature_set`
+- `workspace.default.gold_response_metrics`
+- `workspace.default.gold_demand_forecast_features`
+- `workspace.default.gold_neighborhood_equity_features`
+- `workspace.default.gold_mllib_feature_set`
 
 Main outputs:
 
@@ -47,16 +47,16 @@ Main outputs:
 ## Quick Validation Queries
 
 ```sql
-SELECT COUNT(*) FROM silver_buffalo311;
-SELECT COUNT(*) FROM gold_response_metrics;
-SELECT COUNT(*) FROM gold_demand_forecast_features;
-SELECT COUNT(*) FROM gold_neighborhood_equity_features;
-SELECT COUNT(*) FROM gold_mllib_feature_set;
+SELECT COUNT(*) FROM workspace.default.silver_buffalo311;
+SELECT COUNT(*) FROM workspace.default.gold_response_metrics;
+SELECT COUNT(*) FROM workspace.default.gold_demand_forecast_features;
+SELECT COUNT(*) FROM workspace.default.gold_neighborhood_equity_features;
+SELECT COUNT(*) FROM workspace.default.gold_mllib_feature_set;
 ```
 
 ```sql
 SELECT *
-FROM gold_neighborhood_equity_features
+FROM workspace.default.gold_neighborhood_equity_features
 ORDER BY avg_response_gap_vs_city DESC
 LIMIT 10;
 ```
@@ -64,7 +64,7 @@ LIMIT 10;
 ## Handoff Notes
 
 - `04_mllib_models.ipynb` should read from Gold tables rather than directly from raw Bronze data.
-- `gold_response_metrics` is best for neighborhood/request-type response modeling.
-- `gold_demand_forecast_features` is best for monthly demand forecasting and weather joins.
-- `gold_neighborhood_equity_features` is best for equity-focused analysis and summary reporting.
-- `gold_mllib_feature_set` is best as a direct input for downstream Spark MLlib experiments.
+- `workspace.default.gold_response_metrics` is best for neighborhood/request-type response modeling.
+- `workspace.default.gold_demand_forecast_features` is best for monthly demand forecasting and weather joins.
+- `workspace.default.gold_neighborhood_equity_features` is best for equity-focused analysis and summary reporting.
+- `workspace.default.gold_mllib_feature_set` is best as a direct input for downstream Spark MLlib experiments.

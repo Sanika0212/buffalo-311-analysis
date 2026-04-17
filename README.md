@@ -230,7 +230,7 @@ Run notebooks sequentially in Databricks:
 |---|----------|-------------|-------|--------|
 | 1 | `01_bronze_layer.ipynb` | Ingest raw 311 data | Vaishak | `bronze_buffalo311` Delta table |
 | 2 | `02_silver_layer.ipynb` | Clean and transform | Sanika | `silver_buffalo311` Delta table |
-| 3 | `03_gold_layer.ipynb` | Business aggregates & features | Sanika | `gold_response_metrics`, `gold_demand_forecast_features`, `gold_neighborhood_equity_features` |
+| 3 | `03_gold_layer.ipynb` | Business aggregates & features | Sanika | `gold_response_metrics`, `gold_demand_forecast_features`, `gold_neighborhood_equity_features`, `gold_mllib_feature_set` |
 | 4 | `04_mllib_models.ipynb` | Spark MLlib models | Hariharaa | Trained models + comparison table |
 | 5 | `05_additional_data.ipynb` | Weather data integration | Rohan | Combined model + insights |
 

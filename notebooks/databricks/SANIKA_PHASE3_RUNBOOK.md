@@ -35,12 +35,14 @@ Main transformations:
 - `gold_response_metrics`
 - `gold_demand_forecast_features`
 - `gold_neighborhood_equity_features`
+- `gold_mllib_feature_set`
 
 Main outputs:
 
 - Response-time metrics by neighborhood and request type.
 - Monthly and seasonal demand aggregates for forecasting/modeling.
 - Neighborhood equity features comparing each neighborhood against citywide response-time baselines.
+- Joined MLlib feature table for downstream Spark model notebooks.
 
 ## Quick Validation Queries
 
@@ -49,6 +51,7 @@ SELECT COUNT(*) FROM silver_buffalo311;
 SELECT COUNT(*) FROM gold_response_metrics;
 SELECT COUNT(*) FROM gold_demand_forecast_features;
 SELECT COUNT(*) FROM gold_neighborhood_equity_features;
+SELECT COUNT(*) FROM gold_mllib_feature_set;
 ```
 
 ```sql
@@ -64,3 +67,4 @@ LIMIT 10;
 - `gold_response_metrics` is best for neighborhood/request-type response modeling.
 - `gold_demand_forecast_features` is best for monthly demand forecasting and weather joins.
 - `gold_neighborhood_equity_features` is best for equity-focused analysis and summary reporting.
+- `gold_mllib_feature_set` is best as a direct input for downstream Spark MLlib experiments.

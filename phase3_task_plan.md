@@ -1,7 +1,7 @@
 ---
 title: "EAS 587 — Phase 3 Task Division Plan"
 subtitle: "Apache Spark, Delta Lake & Databricks"
-date: "April 8, 2026"
+date: "April 8, 2026 | Last updated: April 24, 2026"
 geometry: margin=1in
 fontsize: 11pt
 colorlinks: true
@@ -27,7 +27,55 @@ header-includes:
 
 ---
 
-# Task Assignments
+# Status Summary (as of April 24, 2026)
+
+| Deliverable | File | Status |
+|-------------|------|--------|
+| Bronze Layer | `01_bronze_layer.ipynb` | ✅ Done |
+| Silver Layer | `02_silver_layer.ipynb` | ✅ Done |
+| Gold Layer | `03_gold_layer.ipynb` | ✅ Done |
+| MLlib Models | `04_mllib_models.ipynb` + `.py` | ✅ Done |
+| Additional Data + Combined Model | `05_additional_data_v2 (1).ipynb` | ✅ Done |
+| Forecasting with Weather Regressors | `06_forecasting_weather_regressors.ipynb` | ✅ Done |
+| Anomaly Detection | `07_anomaly_detection (1).ipynb` | ✅ Done |
+| Phase 3 Summary PDF | `report/Phase3_summary (1).pdf` | ✅ Done |
+| Workshop Demo (Apr 17) | — | ✅ Done |
+| README Phase 3 section | `README.md` | ✅ Done |
+| **SUBMISSION.txt (Phase 3 version)** | `SUBMISSION.txt` | ❌ Not done — still has Phase 2 content |
+| **Google Doc (Phase 3) shared with instructors** | external | ❓ Unverified — Rohan to confirm |
+
+---
+
+# Remaining Tasks Before 11:59 PM Tonight
+
+## 🔴 Critical — Must be done before submission
+
+### 1. Update SUBMISSION.txt for Phase 3 (Rohan)
+The current `SUBMISSION.txt` still references Phase 2 content.  
+It needs to include:
+- Phase 3 GitHub repo link (same repo, confirm it's the right branch)
+- Phase 3 Google Doc link (the new Phase 3 report, not Phase 2)
+- Phase 3 PDF path: `report/Phase3_summary (1).pdf`
+- Names of all Phase 3 notebooks and owners
+
+### 2. Confirm Google Doc is shared with instructors (Rohan)
+- Phase 3 summary report must be in a **new or updated** Google Doc
+- Share with instructor emails at **Commenter** access
+- Paste the link into SUBMISSION.txt
+
+---
+
+## 🟡 Nice to Have (if time permits)
+
+### 3. Rename files with spaces/parentheses (anyone)
+Files like `06_forecasting_weather_regressors (1).ipynb` and `07_anomaly_detection (1).ipynb` have spaces and `(1)` suffixes from upload — cleaner names make the repo more professional.
+
+### 4. Verify notebook run order in README
+Notebooks 06 and 07 were added after the README was last updated. README currently lists 5 notebooks; should now include 06 and 07.
+
+---
+
+# Task Assignments (original)
 
 ## Person 1 — Vaishak G Kumar
 ### Infrastructure, Bronze Layer & Repo Setup
@@ -42,13 +90,7 @@ header-includes:
 - Update `README.md` with Phase 3 section: data upload instructions, notebook run order
 - Update `requirements.txt` with PySpark/Delta Lake dependencies
 
-**Timeline:**
-
-| Date | Milestone |
-|------|-----------|
-| Apr 8–9 | Workspace setup, upload data |
-| Apr 9–10 | Bronze notebook complete, Delta table saved |
-| Apr 10 | Push to GitHub, README updated |
+**Status: ✅ Complete**
 
 ---
 
@@ -70,13 +112,7 @@ header-includes:
   - Neighborhood equity score features
   - Save as Delta table(s) `gold_response_metrics`, `gold_demand_forecast_features`
 
-**Timeline:**
-
-| Date | Milestone |
-|------|-----------|
-| Apr 9–11 | Silver notebook: transformations complete |
-| Apr 11–13 | Gold notebook: aggregations and feature tables |
-| Apr 13 | Both notebooks pushed to GitHub |
+**Status: ✅ Complete**
 
 ---
 
@@ -87,22 +123,12 @@ header-includes:
 **Deliverables:**
 
 - **`notebooks/databricks/04_mllib_models.ipynb`** — re-implement **3 Phase 2 models** using Spark MLlib:
-  1. **Random Forest Classifier** — predict request type category (from `gold_response_metrics`)
-  2. **Gradient Boosted Trees** (XGBoost equivalent in MLlib) — predict late response (binary)
+  1. **Random Forest Classifier** — predict request type category
+  2. **Gradient Boosted Trees** — predict late response (binary)
   3. **Linear Regression** — predict response time (in hours)
-- For each model, use the **Pipeline API**: `VectorAssembler` → `StandardScaler` → model
-- Use **`CrossValidator`** with `ParamGridBuilder` for hyperparameter tuning (at least 2 params per model)
-- Output a comparison table: Phase 2 sklearn metrics vs. Phase 3 MLlib metrics
-- Save all trained models with `.write().overwrite().save()`
+- Pipeline API, CrossValidator, comparison table vs Phase 2 sklearn metrics
 
-**Timeline:**
-
-| Date | Milestone |
-|------|-----------|
-| Apr 10–12 | RF + GBT pipelines with CrossValidator |
-| Apr 12–14 | Linear regression + all models saved |
-| Apr 14–15 | Comparison table written, notebook polished |
-| Apr 15 | Push to GitHub |
+**Status: ✅ Complete**
 
 ---
 
@@ -112,91 +138,51 @@ header-includes:
 
 **Deliverables:**
 
-**Additional Data Source:**
+- **`notebooks/databricks/05_additional_data_v2 (1).ipynb`** — weather integration + combined model ✅
+- **`report/Phase3_summary (1).pdf`** — 2–3 page summary report ✅
+- **Google Doc** shared with instructors at Commenter access ❓ (confirm)
+- **`SUBMISSION.txt`** updated for Phase 3 ❌ (pending)
 
-- Identify a complementary dataset. Recommended: **Buffalo Weather Data** (NOAA daily weather for Buffalo, NY — temperature, precipitation, snow) — naturally explains 311 demand spikes
-- **`notebooks/databricks/05_additional_data.ipynb`**:
-  - Load weather data as Delta table `bronze_weather`
-  - Clean and join with `gold_demand_forecast_features` on date key
-  - Generate **3+ new insights**, for example:
-    1. Snow/precipitation days correlate with spike in pothole & debris requests
-    2. Extreme heat linked to increased park/sanitation complaints
-    3. Neighborhood response time disparity widens in winter months
-  - Train **1 combined model** using features from both sources (e.g., GBT predicting monthly request volume using weather + historical 311 features)
-
-**Summary Report (`Phase3_summary.pdf`, 2–3 pages):**
-
-- Section 1: **Medallion Architecture** — describe Bronze/Silver/Gold transformations
-- Section 2: **Spark MLlib Models** — copy the comparison table from Person 3's notebook
-- Section 3: **Additional Data Source** — weather data justification, join logic, 3+ insights
-- Section 4: **Challenges & Lessons Learned**
-- Also write the **Google Doc** version (shared with instructors, Commenter access)
-
-**Timeline:**
-
-| Date | Milestone |
-|------|-----------|
-| Apr 9–11 | Identify & download weather dataset; Bronze weather table |
-| Apr 11–14 | Joins complete, 3 insights documented |
-| Apr 14–15 | Combined model trained and saved |
-| Apr 17–20 | Summary report drafted (pull content from other notebooks) |
-| Apr 21 | Google Doc shared with instructors |
-| Apr 23 | Final PDF + `.txt` submission file ready |
+**Status: ⚠️ Mostly done — SUBMISSION.txt and Google Doc confirmation pending**
 
 ---
 
 # Shared Responsibilities
 
-| Task | Owner |
-|------|-------|
-| Databricks workspace invite & cluster config | Vaishak |
-| GitHub branch management | Vaishak |
-| Workshop demo (Apr 17) — screen share | Vaishak leads, all present |
-| Final `.txt` submission to UBLearns | Rohan |
-| Google Doc shared with instructors | Rohan |
-| Code review across all notebooks | Everyone |
+| Task | Owner | Status |
+|------|-------|--------|
+| Databricks workspace invite & cluster config | Vaishak | ✅ |
+| GitHub branch management | Vaishak | ✅ |
+| Workshop demo (Apr 17) | Vaishak leads | ✅ |
+| Final `.txt` submission to UBLearns | Rohan | ❌ Pending |
+| Google Doc shared with instructors | Rohan | ❓ Confirm |
+| Code review across all notebooks | Everyone | ✅ |
 
 ---
 
-# Critical Path & Timeline
-
-```
-Apr  8  ->  Vaishak: workspace + Bronze start
-Apr 10  ->  Bronze complete | Sanika: Silver start
-Apr 12  ->  Silver complete | Hariharaa: MLlib models
-Apr 13  ->  Gold complete   | Rohan: weather joins
-Apr 15  ->  ALL notebooks complete + pushed
-Apr 16  ->  End-to-end run test (all notebooks in order)
-Apr 17  <-- WORKSHOP DEMO  [*]
-Apr 20  ->  Report draft complete
-Apr 23  ->  Final review + submission prep
-Apr 24  <-- FINAL SUBMISSION @ 11:59 PM  [*]
-```
-
----
-
-# Notebook Run Order (for README)
+# Notebook Run Order (updated)
 
 1. `01_bronze_layer.ipynb` — ingest raw 311 data
 2. `02_silver_layer.ipynb` — clean and transform
 3. `03_gold_layer.ipynb` — business aggregates and ML features
 4. `04_mllib_models.ipynb` — Spark MLlib classification and regression
-5. `05_additional_data.ipynb` — weather data integration and combined model
+5. `05_additional_data_v2 (1).ipynb` — weather data integration and combined model
+6. `06_forecasting_weather_regressors.ipynb` — time-series forecasting with weather regressors
+7. `07_anomaly_detection (1).ipynb` — anomaly detection on 311 volume
 
 ---
 
 # Point Distribution Summary
 
-| Task | Points | Owner(s) |
-|------|--------|----------|
-| Task 1: Databricks + Lakehouse (45 pts total) | | |
-| &nbsp;&nbsp;Bronze Layer | ~10 | Vaishak |
-| &nbsp;&nbsp;Silver Layer | ~10 | Sanika |
-| &nbsp;&nbsp;Gold Layer | ~10 | Sanika |
-| &nbsp;&nbsp;MLlib Models | ~15 | Hariharaa |
-| Task 2: Additional Data Source | 20 | Rohan |
-| Task 3: Summary Report | 10 | Rohan |
-| **Total** | **75** | |
+| Task | Points | Owner(s) | Status |
+|------|--------|----------|--------|
+| Bronze Layer | ~10 | Vaishak | ✅ |
+| Silver Layer | ~10 | Sanika | ✅ |
+| Gold Layer | ~10 | Sanika | ✅ |
+| MLlib Models | ~15 | Hariharaa | ✅ |
+| Task 2: Additional Data Source | 20 | Rohan | ✅ |
+| Task 3: Summary Report | 10 | Rohan | ⚠️ PDF done, submission pending |
+| **Total** | **75** | | |
 
 > Note: Commit history is reviewed — commit iteratively, not in bulk.
 > Use conventional commit messages: `feat:`, `fix:`, `refactor:`, `docs:`

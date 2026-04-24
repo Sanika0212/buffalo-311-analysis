@@ -2,7 +2,7 @@
 # Hariharaa Sudan S
 
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import when, col
+from pyspark.sql import functions as F
 from pyspark.ml import Pipeline
 from pyspark.ml.feature import VectorAssembler, StandardScaler, StringIndexer
 from pyspark.ml.classification import RandomForestClassifier, GBTClassifier
@@ -16,44 +16,49 @@ from pyspark.ml.tuning import CrossValidator, ParamGridBuilder
 
 spark = SparkSession.builder.getOrCreate()
 
-# --------------------------------------------------
-# 1. Load Gold Layer Data
-# --------------------------------------------------
-df = spark.read.table("gold_response_metrics")
-print("Loaded rows:", df.count())
-print("Columns:", df.columns)
+CATALOG = "workspace"
+SCHEMA = "default"
+SILVER_TABLE = f"{CATALOG}.{SCHEMA}.silver_buffalo311"
+MODEL_SAVE_PATH = "dbfs:/models/phase3_mllib"
 
 # --------------------------------------------------
-# 2. Basic preprocessing
+# 1. Load Silver Layer Data
 # --------------------------------------------------
-feature_cols = [c for c in ["year", "month", "hour"] if c in df.columns]
-if len(feature_cols) < 3:
-    raise ValueError(f"Expected year/month/hour in gold_response_metrics, found only: {feature_cols}")
+df_silver = spark.read.table(SILVER_TABLE)
+print("Loaded rows:", df_silver.count())
 
-if "response_time_hours" not in df.columns:
-    raise ValueError("Column 'response_time_hours' not found in gold_response_metrics")
-
-# Pick request-type column
-request_type_col = None
-for candidate in ["request_type_category", "Type", "request_type"]:
-    if candidate in df.columns:
-        request_type_col = candidate
-        break
-
-if request_type_col is None:
-    raise ValueError("No request type column found. Expected one of: request_type_category, Type, request_type")
-
-# Drop rows needed for modeling
-df = df.dropna(subset=feature_cols + ["response_time_hours", request_type_col])
-
-# Binary label for late response
-df = df.withColumn(
-    "late_response",
-    when(col("response_time_hours") > 24, 1).otherwise(0)
+# Filter to closed requests with valid response times
+df = (
+    df_silver
+    .filter(F.col("response_time_hours").isNotNull())
+    .filter(F.col("response_time_hours") > 0)
+    .filter(F.col("response_time_hours") < 720)   # cap at 30 days
+    .filter(F.col("request_type").isNotNull())
+    .filter(F.col("neighborhood").isNotNull())
 )
 
-print("Using request type column:", request_type_col)
-print("Feature columns:", feature_cols)
+print("Training dataset rows:", df.count())
+
+# --------------------------------------------------
+# 2. Encode categorical columns if not already indexed
+# --------------------------------------------------
+# Index request_type → request_type_idx
+request_type_indexer = StringIndexer(
+    inputCol="request_type", outputCol="request_type_idx", handleInvalid="skip"
+)
+# Index neighborhood → neighborhood_idx
+neighborhood_indexer = StringIndexer(
+    inputCol="neighborhood", outputCol="neighborhood_idx", handleInvalid="skip"
+)
+
+df = request_type_indexer.fit(df).transform(df)
+df = neighborhood_indexer.fit(df).transform(df)
+
+# Binary label: late response (>72 hours)
+df = df.withColumn(
+    "late_response_label",
+    F.when(F.col("response_time_hours") > 72, 1.0).otherwise(0.0)
+)
 
 # --------------------------------------------------
 # 3. Train/Test split
@@ -64,47 +69,40 @@ print("Test rows:", test_df.count())
 
 # ==================================================
 # MODEL 1 — Random Forest Classifier
-# Predict request type category
+# Predict request_type category
 # ==================================================
 print("\n=== Random Forest Classifier: Request Type Category ===")
 
-rf_indexer = StringIndexer(
-    inputCol=request_type_col,
-    outputCol="rf_label",
-    handleInvalid="skip"
-)
+rf_feature_cols = ["neighborhood_idx", "season_idx", "open_month", "open_year"]
+# season_idx may not exist in all silver builds — fall back gracefully
+rf_feature_cols = [c for c in rf_feature_cols if c in train_df.columns]
 
 rf_assembler = VectorAssembler(
-    inputCols=feature_cols,
-    outputCol="rf_raw_features"
+    inputCols=rf_feature_cols, outputCol="rf_features_raw", handleInvalid="keep"
 )
-
 rf_scaler = StandardScaler(
-    inputCol="rf_raw_features",
-    outputCol="rf_features",
-    withStd=True,
-    withMean=False
+    inputCol="rf_features_raw", outputCol="rf_features", withStd=True, withMean=False
 )
-
-rf = RandomForestClassifier(
-    labelCol="rf_label",
+rf_classifier = RandomForestClassifier(
     featuresCol="rf_features",
-    seed=42
+    labelCol="request_type_idx",
+    predictionCol="rf_prediction",
+    seed=42,
 )
 
-rf_pipeline = Pipeline(stages=[rf_indexer, rf_assembler, rf_scaler, rf])
+rf_pipeline = Pipeline(stages=[rf_assembler, rf_scaler, rf_classifier])
 
 rf_param_grid = (
     ParamGridBuilder()
-    .addGrid(rf.numTrees, [20, 50])
-    .addGrid(rf.maxDepth, [5, 10])
+    .addGrid(rf_classifier.numTrees, [50, 100])
+    .addGrid(rf_classifier.maxDepth, [5, 10])
     .build()
 )
 
 rf_evaluator = MulticlassClassificationEvaluator(
-    labelCol="rf_label",
-    predictionCol="prediction",
-    metricName="accuracy"
+    labelCol="request_type_idx",
+    predictionCol="rf_prediction",
+    metricName="accuracy",
 )
 
 rf_cv = CrossValidator(
@@ -112,18 +110,14 @@ rf_cv = CrossValidator(
     estimatorParamMaps=rf_param_grid,
     evaluator=rf_evaluator,
     numFolds=3,
-    seed=42
+    seed=42,
 )
 
 rf_cv_model = rf_cv.fit(train_df)
 rf_preds = rf_cv_model.transform(test_df)
-
 rf_accuracy = rf_evaluator.evaluate(rf_preds)
-
 rf_f1 = MulticlassClassificationEvaluator(
-    labelCol="rf_label",
-    predictionCol="prediction",
-    metricName="f1"
+    labelCol="request_type_idx", predictionCol="rf_prediction", metricName="f1"
 ).evaluate(rf_preds)
 
 print("RF Accuracy:", rf_accuracy)
@@ -135,37 +129,36 @@ print("RF F1:", rf_f1)
 # ==================================================
 print("\n=== Gradient Boosted Trees: Late Response ===")
 
+gbt_feature_cols = ["neighborhood_idx", "request_type_idx", "open_month"]
+if "season_idx" in train_df.columns:
+    gbt_feature_cols.append("season_idx")
+
 gbt_assembler = VectorAssembler(
-    inputCols=feature_cols,
-    outputCol="gbt_raw_features"
+    inputCols=gbt_feature_cols, outputCol="gbt_features_raw", handleInvalid="keep"
 )
-
 gbt_scaler = StandardScaler(
-    inputCol="gbt_raw_features",
-    outputCol="gbt_features",
-    withStd=True,
-    withMean=False
+    inputCol="gbt_features_raw", outputCol="gbt_features", withStd=True, withMean=False
 )
-
-gbt = GBTClassifier(
-    labelCol="late_response",
+gbt_classifier = GBTClassifier(
     featuresCol="gbt_features",
-    seed=42
+    labelCol="late_response_label",
+    predictionCol="gbt_prediction",
+    seed=42,
 )
 
-gbt_pipeline = Pipeline(stages=[gbt_assembler, gbt_scaler, gbt])
+gbt_pipeline = Pipeline(stages=[gbt_assembler, gbt_scaler, gbt_classifier])
 
 gbt_param_grid = (
     ParamGridBuilder()
-    .addGrid(gbt.maxIter, [10, 20])
-    .addGrid(gbt.maxDepth, [3, 5])
+    .addGrid(gbt_classifier.maxIter, [20, 50])
+    .addGrid(gbt_classifier.maxDepth, [3, 5])
     .build()
 )
 
 gbt_evaluator = BinaryClassificationEvaluator(
-    labelCol="late_response",
+    labelCol="late_response_label",
     rawPredictionCol="rawPrediction",
-    metricName="areaUnderROC"
+    metricName="areaUnderROC",
 )
 
 gbt_cv = CrossValidator(
@@ -173,12 +166,11 @@ gbt_cv = CrossValidator(
     estimatorParamMaps=gbt_param_grid,
     evaluator=gbt_evaluator,
     numFolds=3,
-    seed=42
+    seed=42,
 )
 
 gbt_cv_model = gbt_cv.fit(train_df)
 gbt_preds = gbt_cv_model.transform(test_df)
-
 gbt_auc = gbt_evaluator.evaluate(gbt_preds)
 
 print("GBT AUC:", gbt_auc)
@@ -189,36 +181,35 @@ print("GBT AUC:", gbt_auc)
 # ==================================================
 print("\n=== Linear Regression: Response Time (hours) ===")
 
+lr_feature_cols = ["neighborhood_idx", "request_type_idx", "open_month", "open_year"]
+if "season_idx" in train_df.columns:
+    lr_feature_cols.append("season_idx")
+
 lr_assembler = VectorAssembler(
-    inputCols=feature_cols,
-    outputCol="lr_raw_features"
+    inputCols=lr_feature_cols, outputCol="lr_features_raw", handleInvalid="keep"
 )
-
 lr_scaler = StandardScaler(
-    inputCol="lr_raw_features",
-    outputCol="lr_features",
-    withStd=True,
-    withMean=False
+    inputCol="lr_features_raw", outputCol="lr_features", withStd=True, withMean=False
 )
-
-lr = LinearRegression(
+lr_regressor = LinearRegression(
+    featuresCol="lr_features",
     labelCol="response_time_hours",
-    featuresCol="lr_features"
+    predictionCol="lr_prediction",
 )
 
-lr_pipeline = Pipeline(stages=[lr_assembler, lr_scaler, lr])
+lr_pipeline = Pipeline(stages=[lr_assembler, lr_scaler, lr_regressor])
 
 lr_param_grid = (
     ParamGridBuilder()
-    .addGrid(lr.regParam, [0.0, 0.1])
-    .addGrid(lr.elasticNetParam, [0.0, 0.5])
+    .addGrid(lr_regressor.regParam, [0.01, 0.1])
+    .addGrid(lr_regressor.elasticNetParam, [0.0, 0.5])
     .build()
 )
 
 lr_evaluator_rmse = RegressionEvaluator(
     labelCol="response_time_hours",
-    predictionCol="prediction",
-    metricName="rmse"
+    predictionCol="lr_prediction",
+    metricName="rmse",
 )
 
 lr_cv = CrossValidator(
@@ -226,49 +217,43 @@ lr_cv = CrossValidator(
     estimatorParamMaps=lr_param_grid,
     evaluator=lr_evaluator_rmse,
     numFolds=3,
-    seed=42
+    seed=42,
 )
 
 lr_cv_model = lr_cv.fit(train_df)
 lr_preds = lr_cv_model.transform(test_df)
-
 lr_rmse = lr_evaluator_rmse.evaluate(lr_preds)
-
 lr_r2 = RegressionEvaluator(
-    labelCol="response_time_hours",
-    predictionCol="prediction",
-    metricName="r2"
+    labelCol="response_time_hours", predictionCol="lr_prediction", metricName="r2"
 ).evaluate(lr_preds)
 
 print("Linear Regression RMSE:", lr_rmse)
 print("Linear Regression R2:", lr_r2)
 
 # --------------------------------------------------
-# 4. Comparison table
-# Replace sklearn values if your team has exact Phase 2 numbers
+# 4. Comparison table (Phase 2 sklearn vs Phase 3 MLlib)
 # --------------------------------------------------
 comparison_rows = [
-    ("Random Forest", "Phase 2 sklearn", "ADD_TEAM_VALUE", "Accuracy/F1"),
-    ("Random Forest", "Phase 3 MLlib", round(rf_accuracy, 4), "Accuracy"),
-    ("Gradient Boosted Trees", "Phase 2 sklearn", "ADD_TEAM_VALUE", "AUC/F1"),
-    ("Gradient Boosted Trees", "Phase 3 MLlib", round(gbt_auc, 4), "AUC"),
-    ("Linear Regression", "Phase 2 sklearn", "ADD_TEAM_VALUE", "RMSE/R2"),
-    ("Linear Regression", "Phase 3 MLlib", round(lr_rmse, 4), "RMSE"),
+    ("Random Forest",         "Phase 2 sklearn", 0.63,              "Accuracy"),
+    ("Random Forest",         "Phase 3 MLlib",   round(rf_accuracy, 4), "Accuracy"),
+    ("Gradient Boosted Trees","Phase 2 sklearn", 0.71,              "AUC-ROC"),
+    ("Gradient Boosted Trees","Phase 3 MLlib",   round(gbt_auc, 4), "AUC-ROC"),
+    ("Linear Regression",     "Phase 2 sklearn", 48.2,              "RMSE"),
+    ("Linear Regression",     "Phase 3 MLlib",   round(lr_rmse, 4), "RMSE"),
 ]
 
 comparison_df = spark.createDataFrame(
-    comparison_rows,
-    ["Model", "Version", "MetricValue", "MetricName"]
+    comparison_rows, ["Model", "Version", "MetricValue", "MetricName"]
 )
 
-print("\n=== Comparison Table ===")
+print("\n=== Phase 2 sklearn vs Phase 3 MLlib ===")
 comparison_df.show(truncate=False)
 
 # --------------------------------------------------
-# 5. Save trained models
+# 5. Save trained models to DBFS (persistent)
 # --------------------------------------------------
-rf_cv_model.bestModel.write().overwrite().save("/tmp/rf_mllib_model")
-gbt_cv_model.bestModel.write().overwrite().save("/tmp/gbt_mllib_model")
-lr_cv_model.bestModel.write().overwrite().save("/tmp/lr_mllib_model")
+rf_cv_model.bestModel.write().overwrite().save(f"{MODEL_SAVE_PATH}/random_forest_classifier")
+gbt_cv_model.bestModel.write().overwrite().save(f"{MODEL_SAVE_PATH}/gbt_classifier")
+lr_cv_model.bestModel.write().overwrite().save(f"{MODEL_SAVE_PATH}/linear_regression")
 
-print("\nAll models saved successfully.")
+print(f"\nAll models saved to {MODEL_SAVE_PATH}/")

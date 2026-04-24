@@ -19,7 +19,7 @@ spark = SparkSession.builder.getOrCreate()
 CATALOG = "workspace"
 SCHEMA = "default"
 SILVER_TABLE = f"{CATALOG}.{SCHEMA}.silver_buffalo311"
-MODEL_SAVE_PATH = "dbfs:/models/phase3_mllib"
+MODEL_SAVE_PATH = "/tmp/models/phase3_mllib"
 
 # --------------------------------------------------
 # 1. Load Silver Layer Data

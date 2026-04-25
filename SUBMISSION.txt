@@ -1,0 +1,55 @@
+EAS 587 - Phase 3 Submission
+Buffalo 311 Urban Service Delivery Efficiency and Equity Analysis
+
+Team Members:
+- Vaishak G Kumar
+- Sanika Najan
+- Hariharaa Sudan S
+- Rohan Marar
+
+================================================================================
+GitHub Repository (Private)
+================================================================================
+https://github.com/Gustav-Proxi/buffalo-311-analysis
+
+Notebook run order:
+  1. notebooks/databricks/01_bronze_layer.ipynb       (Vaishak)
+  2. notebooks/databricks/02_silver_layer.ipynb       (Sanika)
+  3. notebooks/databricks/03_gold_layer.ipynb         (Sanika)
+  4. notebooks/databricks/04_mllib_models.ipynb       (Hariharaa)
+  5. notebooks/databricks/05_additional_data_v2.ipynb (Rohan)
+  6. notebooks/databricks/06_forecasting_weather_regressors.ipynb (Rohan)
+  7. notebooks/databricks/07_anomaly_detection.ipynb  (Rohan)
+
+================================================================================
+Phase 3 Report (Google Doc — shared with instructors, Commenter access)
+================================================================================
+[FILL IN PHASE 3 GOOGLE DOC LINK — Rohan]
+
+================================================================================
+Phase 3 Report (Local PDF)
+================================================================================
+report/report phase 3 fixed.pdf
+
+================================================================================
+Task Division
+================================================================================
+  Vaishak G Kumar   : Repository setup, cluster configuration, bronze layer (01)
+  Sanika Najan      : Silver layer (02), gold layer aggregates and feature tables (03)
+  Hariharaa Sudan S : Spark MLlib models — RF, GBT, Linear Regression (04)
+  Rohan Marar       : Weather data integration + combined model (05),
+                      time-series forecasting with weather regressors (06),
+                      anomaly detection (07), summary report
+
+================================================================================
+Note on Version History and Collaboration Process
+================================================================================
+Each team member independently built and committed their assigned notebooks
+throughout the project. Commits were made iteratively using conventional commit
+prefixes (feat, fix, refactor, docs) — the git log reflects the actual
+development sequence, not a bulk upload.
+
+All analysis, code, and writing reflect each member's own work on their
+assigned components.
+
+================================================================================

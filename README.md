@@ -204,6 +204,25 @@ See [`src/mcp/README.md`](src/mcp/README.md) for Claude Desktop configuration an
 
 Phase 3 migrates the analysis pipeline to **Apache Spark** on **Databricks**, implementing the **Medallion Architecture** (Bronze → Silver → Gold) with **Delta Lake** for ACID transactions and versioning.
 
+---
+
+## Phase 4 Handoff Assets
+
+The repo now includes a presentation-ready visualization package for the final Phase 4 deliverables.
+
+```bash
+python src/phase4/build_rohan_phase4_assets.py
+```
+
+Generated artifacts:
+
+- `outputs/phase4_rohan_dashboard.png` — static final dashboard for slides/report
+- `report/fig_phase4_dashboard.png` — report-ready dashboard figure for the final PDF
+- `slides/phase4_rohan_dashboard.html` — browser demo version for the presentation
+- `outputs/phase4_final_metrics.csv` — KPI table backing the dashboard cards
+- `report/rohan_phase4_results.md` — report-ready results/impact write-up
+- `slides/rohan_phase4_talk_track.md` — speaking notes for Rohan's presentation section
+
 ### Databricks Setup
 
 1. **Workspace Access:** [Databricks Community Edition](https://community.cloud.databricks.com/) or university-provided workspace

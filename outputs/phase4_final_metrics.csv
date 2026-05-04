@@ -1,0 +1,6 @@
+metric,value,detail
+Best classifier,XGBoost,Accuracy 60.9% | Macro F1 0.588
+Best forecast model,Prophet,MAPE 11.56% | RMSE 1716
+Median response time,116.8 hours,P90 bottleneck threshold 643.1 hours
+Equity gap evidence,Statistically significant,Kruskal-Wallis H = 7240.4 | p < 0.001
+Weather signal,Forecast lift confirmed,Prophet MAPE 11.56% vs SARIMA 11.84%

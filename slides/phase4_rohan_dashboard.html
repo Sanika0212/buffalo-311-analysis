@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buffalo 311 Phase 4 Dashboard</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --panel: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #d2d7e1;
+      --accent: #0f4c81;
+      --soft: #f7f8fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: linear-gradient(180deg, #f7fafc 0%, var(--bg) 100%);
+      color: var(--ink);
+    }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px;
+    }
+    header {
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 2.4rem;
+    }
+    .deck {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 900px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card, .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    .card h3 {
+      margin: 0 0 12px 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .card p, .panel p, .panel li {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr;
+      gap: 18px;
+    }
+    .panel h2 {
+      margin: 0 0 14px 0;
+      font-size: 1.1rem;
+    }
+    img {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--soft);
+    }
+    ul {
+      padding-left: 18px;
+      margin: 0;
+    }
+    .full {
+      margin-top: 18px;
+    }
+    @media (max-width: 1100px) {
+      .cards, .grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 760px) {
+      .cards, .grid { grid-template-columns: 1fr; }
+      main { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Buffalo 311 Final Visualization Dashboard</h1>
+      <p class="deck">Presentation-ready view for Phase 4. This page ties together the final forecasting, equity, and service-response story into one stakeholder-facing demo.</p>
+    </header>
+
+    <section class="cards">
+      
+        <article class="card">
+          <h3>Best classifier</h3>
+          <div class="value">XGBoost</div>
+          <p>Accuracy 60.9% | Macro F1 0.588</p>
+        </article>
+        
+
+        <article class="card">
+          <h3>Best forecast model</h3>
+          <div class="value">Prophet</div>
+          <p>MAPE 11.56% | RMSE 1716</p>
+        </article>
+        
+
+        <article class="card">
+          <h3>Median response time</h3>
+          <div class="value">116.8 hours</div>
+          <p>P90 bottleneck threshold 643.1 hours</p>
+        </article>
+        
+
+        <article class="card">
+          <h3>Equity gap evidence</h3>
+          <div class="value">Statistically significant</div>
+          <p>Kruskal-Wallis H = 7240.4 | p < 0.001</p>
+        </article>
+        
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>Neighborhood equity</h2>
+        <img src="../outputs/eda_neighborhood_map.png" alt="Neighborhood map">
+      </article>
+      <article class="panel">
+        <h2>Forecast performance</h2>
+        <img src="../report/fig_forecast_holdout.png" alt="Holdout forecast">
+      </article>
+      <article class="panel">
+        <h2>Weather signal</h2>
+        <img src="../report/fig_weather_coefs.png" alt="Weather coefficients">
+      </article>
+      <article class="panel">
+        <h2>Rohan presentation takeaways</h2>
+        <ul>
+          <li>Weather is not a side note; it materially improves demand forecasting and explains part of the seasonal service load.</li>
+          <li>Response-time inequity is statistically significant and visually persistent across neighborhoods.</li>
+          <li>XGBoost remains the strongest request classification model, which supports operational planning alongside the forecasting work.</li>
+          <li>The combined story is practical: forecast demand, identify stressed neighborhoods, and direct crews before service backlogs widen.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="panel full">
+      <h2>Recommended live demo flow</h2>
+      <p>Open this dashboard first, anchor the audience with the four KPI cards, then zoom into the equity map, the holdout forecast, and the weather-coefficient panel. Close by tying the visuals back to the project's four Buffalo 311 use cases and to the next-step recommendations in the final report.</p>
+    </section>
+  </main>
+</body>
+</html>

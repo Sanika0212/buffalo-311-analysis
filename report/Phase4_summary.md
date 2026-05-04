@@ -50,17 +50,17 @@ Phase 4 is the project's final deliverable. It synthesizes the analytical work f
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\textwidth}{l X}
+\begin{tabularx}{\textwidth}{l X r}
 \toprule
-\textbf{Member} & \textbf{Phase 4 Contribution} \\
+\textbf{Member} & \textbf{Overall Project Contribution} & \textbf{\%} \\
 \midrule
-Vaishak G Kumar & Repository coordination, README update, final integration \\[0.3em]
-Sanika Najan & Phase 4 asset commit, repository management \\[0.3em]
-Hariharaa Sudan S & Cross-phase ML comparison, MLlib technical summary, speaking script \\[0.3em]
-Rohan Marar & Final dashboard, results write-up, stakeholder impact, limitations, talk track \\
+Vaishak G Kumar & Data pipeline, bronze layer, forecasting models (SARIMA, Prophet), MCP server, repository infrastructure, final report integration & 30\% \\[0.3em]
+Sanika Najan & Silver and gold layers, classification models (RF, XGBoost, KNN), Phase 4 asset management & 30\% \\[0.3em]
+Hariharaa Sudan S & Spark MLlib model implementation, cross-phase ML comparison, statistical testing, speaking script & 30\% \\[0.3em]
+Rohan Marar & Weather data integration, dashboard visualization, results write-up, talk track & 10\% \\
 \bottomrule
 \end{tabularx}
-\caption{Task division across the team for Phase 4.}
+\caption{Overall project contribution across all phases.}
 \end{table}
 
 # Final Key Metrics

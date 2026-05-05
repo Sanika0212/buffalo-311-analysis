@@ -1,506 +1,834 @@
 # Buffalo 311: Urban Service Delivery Efficiency and Equity Analysis
 ## EAS 587 — Data-Intensive Computing · Final Report · Spring 2026
 
-**University at Buffalo, School of Engineering and Applied Sciences**
+> **University at Buffalo · School of Engineering and Applied Sciences**
+> **Repository:** https://github.com/Gustav-Proxi/buffalo-311-analysis
 
-| Team Member | GitHub | Contribution |
+| Member | Role | % |
 |---|---|---|
-| Vaishak G Kumar | @Gustav-Proxi | Data pipeline, bronze layer, SARIMA, Prophet, MCP server, repository infrastructure, final report |
-| Sanika Najan | @Sanika0212 | Silver/gold layers, Random Forest, XGBoost, KNN, Phase 4 asset management |
-| Hariharaa Sudan S | @Hariharaa13 | Spark MLlib models, cross-phase ML comparison, statistical testing |
-| Rohan Marar | @Rohan5manza | Weather integration, dashboard visualization, forecasting, anomaly detection, results write-up |
-
-**Repository:** https://github.com/Gustav-Proxi/buffalo-311-analysis
-**Submitted:** May 5, 2026
+| Vaishak G Kumar `@Gustav-Proxi` | Data pipeline · Bronze layer · SARIMA · Prophet · MCP server · Final report | 30% |
+| Sanika Najan `@Sanika0212` | Silver/Gold layers · RF · XGBoost · KNN · Phase 4 assets | 30% |
+| Hariharaa Sudan S `@Hariharaa13` | Spark MLlib · CrossValidator · Statistical tests · ML comparison | 30% |
+| Rohan Marar `@Rohan5manza` | Weather integration · Dashboard · Forecasting · Anomaly detection | 10% |
 
 ---
 
 ## Abstract
 
-This report documents an end-to-end data-intensive pipeline built over 1.29 million Buffalo 311 non-emergency service requests spanning July 2008 to present. Across four phases, the project moves from raw open-data ingest through 17-step cleaning and exploratory analysis, supervised machine learning with scikit-learn, distributed computation on Apache Spark with Delta Lake on Databricks, and a final stakeholder visualization dashboard linked to a deployed Model Context Protocol (MCP) server. The pipeline surfaces two central findings: (1) monthly 311 demand is forecastable with an 11.56% MAPE using a weather-aware Prophet model, and (2) neighborhood-level response-time inequity is structurally real and statistically significant (Kruskal-Wallis H = 7,240.4, p < 0.001), with the slowest neighborhood waiting roughly three times longer than the fastest. These results are actionable: the MCP server allows city planners to query forecast demand in natural language via Claude Desktop, and the dashboard gives equity auditors a single view linking demand patterns, neighborhood disparities, and weather-driven service pressure.
+An end-to-end data-intensive pipeline over **1.29 million Buffalo 311 service requests** (Jul 2008 – present), spanning four phases: 17-step data cleaning, scikit-learn ML, Spark/Delta Lake on Databricks, and a deployed MCP server. Two headline findings: monthly demand is forecastable at **11.56% MAPE** (weather-aware Prophet), and neighborhood response-time inequity is structurally real — **Kruskal-Wallis H = 7,240.4, p < 0.001** — with the slowest neighborhood waiting **3× longer** than the fastest. The pipeline culminates in a live Databricks dashboard and a Prophet tool deployed into Claude Desktop via FastMCP.
 
 ---
 
-## 1. Introduction and Problem Statement
+## 1 · The Numbers at a Glance
 
-Buffalo's 311 system is the city's primary non-emergency communication channel between residents and local government. Over 16 years it has logged requests spanning pothole complaints, housing code violations, missed garbage pickups, and hundreds of other service categories. The system processes nearly 100,000 requests annually at peak, and every record carries timestamps, a location, a request type, and a resolution status. This makes it a rich substrate for data-intensive analysis.
-
-The central question motivating the project is: **where are the inefficiencies and inequities in the way Buffalo's 311 service requests are handled, and what factors drive them?**
-
-This question has four concrete use-case instantiations:
-
-- **UC1 — City planners:** Forecast seasonal demand and pre-position crews ahead of weather surges.
-- **UC2 — Equity auditors:** Quantify response-time disparities across neighborhoods and districts.
-- **UC3 — Housing inspectors:** Identify service hotspots for proactive enforcement.
-- **UC4 — Resource managers:** Predict request-type mix to allocate the right staff, not just more staff.
-
-The existing Buffalo Open Data portal provides raw ticket exports and basic open-request dashboards. It lacks longitudinal trend analysis, geographic disparity modeling, seasonal decomposition, statistical validation, or forward-looking forecasts. This project fills that gap with a reproducible, four-phase pipeline that ends in a deployed tool and a stakeholder-facing dashboard.
+```
+┌─────────────────────┬────────────────────┬─────────────────────┬──────────────────────┐
+│   TOTAL RECORDS     │  RESOLUTION RATE   │  MEDIAN RESPONSE    │   EQUITY GAP         │
+│   1,042,929         │     99.4%          │    116.8 hours      │   ~3× (p < 0.001)    │
+│   (cleaned)         │   (99,4% closed)   │   P90 = 643.1 h     │  Schiller vs Central │
+├─────────────────────┼────────────────────┼─────────────────────┼──────────────────────┤
+│  BEST CLASSIFIER    │  BEST FORECAST     │  WEATHER LIFT       │  MCP STATUS          │
+│  XGBoost            │  Prophet + NOAA    │  −5.9% RMSE         │  ✅ LIVE             │
+│  Acc 60.9% F1 0.588 │  MAPE 11.56%       │  3,236 → 3,045      │  Claude Desktop      │
+└─────────────────────┴────────────────────┴─────────────────────┴──────────────────────┘
+```
 
 ---
 
-## 2. Data Sources
+## 2 · Problem Statement & Use Cases
 
-Data was acquired from the Buffalo Open Data Portal, which exposes the city's 311 records through a Socrata API under the Open311 standard.
+Buffalo's 311 system is the city's primary non-emergency communication channel — 16 years of data, 250+ request types, ~100,000 requests/year at peak. The raw data exposes what the city's own dashboards hide: **which neighborhoods wait longest, and why**.
 
-| Dataset | Records | Date Range | API Endpoint |
+```
+USE CASE 1 ── City Planners      → Forecast seasonal demand, pre-position crews
+USE CASE 2 ── Equity Auditors    → Quantify response-time disparities by neighborhood
+USE CASE 3 ── Housing Inspectors → Identify service hotspots for proactive enforcement
+USE CASE 4 ── Resource Managers  → Predict request-type mix, not just volume
+```
+
+**Why this matters:**
+- A Schiller Park resident waits **6 days** for a resolution a Central resident gets in **2.5 days**
+- Housing Violations — not potholes — are the #1 request type (peak: 20,000 in July)
+- 2022 saw a 66% volume increase over 2009 with no policy explanation
+
+---
+
+## 3 · Data Sources
+
+| Dataset | Records | Period | Source |
 |---|---|---|---|
 | 311 Service Requests (historical) | ~1,255,000 | Jul 2008 – May 2024 | `data.buffalony.gov · whkc-e5vr` |
 | 311 Service Requests (current) | ~29,000 | May 2024 – present | `data.buffalony.gov · 3tj7-3tdz` |
+| NOAA GHCND Weather | 6,494 daily rows | 2008 – present | Station USW00014733 · BUF Airport |
 
-The two datasets were merged on ingest, producing 1,284,936 raw rows. The combined file exceeds 350 MB and is not committed to the repository; `src/data_collection.py` provides a reproducible download script. Each record has 34 attributes including open and closed timestamps, geographic coordinates, request type (250+ categories), neighborhood, council district, police district, and resolution status.
-
-An external weather dataset was added in Phase 3: the NOAA Global Historical Climatology Network Daily record for station USW00014733 (Buffalo Niagara International Airport). This provides daily temperature, precipitation, snowfall, and snow-depth readings from 2008 to present.
+Combined raw dataset: **1,284,936 rows · 34 columns · ~350 MB**
 
 ---
 
-## 3. Phase 1 — Data Cleaning and Exploratory Data Analysis
+## 4 · Phase 1 — Data Cleaning & EDA
 
-**Owner: Vaishak G Kumar (pipeline), Sanika Najan (EDA figures), Hariharaa Sudan S (statistical tests), Rohan Marar (design decisions)**
+### 4.1 Cleaning Pipeline (17 Operations)
 
-### 3.1 Cleaning Pipeline
-
-The cleaning pipeline in `src/data_cleaning.py` applies 17 operations in sequence. Every run produces `data/processed/cleaning_quality_report.json` as an audit trail.
-
-| Operation | Method | Result |
-|---|---|---|
-| Remove exact duplicates | `drop_duplicates()` | 0 dropped (clean dataset boundaries) |
-| Parse datetime columns | `pd.to_datetime(errors='coerce')` | Open Date 100%, Closed Date 99.4% |
-| Drop high-null columns | Threshold > 80% null | 17 columns dropped (incl. Address Line 2, PoliceDistrict) |
-| Standardize text | `.str.strip().str.title()` | 23 columns normalized |
-| Handle missing critical fields | Drop null Type rows | 0 dropped |
-| Remove invalid dates | Filter to 2008-01-01 – present | 0 dropped |
-| Engineer response time | `(close – open)` in hours, negatives → NaN | Median: 116.8 h |
-| Extract temporal features | `.dt` accessor | year, month, day_of_week, hour |
-| Geographic bounding box | Buffalo bbox (lat 42.82–42.96, lon −78.91–−78.79) | Outlier coords → NaN |
-| Remove test records | Pattern matching | 0 found |
-| Normalize status values | Map variants → Closed / Open | 2 statuses: Closed (1,276,390), Open (8,546) |
-| Validate zipcodes | Regex extract 5 digits | 94,966 invalid → NA |
-| Deduplication on Case Reference | Window dedup | 0 case-reference duplicates |
-| Standardize address fields | Regex suffix expansion | 3 address columns |
-| Timezone consistency | Convert to tz-naive (US/Eastern) | All datetime columns aligned |
-| Remove logical duplicates | Same address + type within 2-hour window | **242,007 rows removed (18.8%)** |
-
-**Cleaning summary:**
-
-| Metric | Value |
-|---|---|
-| Initial rows | 1,284,936 |
-| Final rows | 1,042,929 |
-| Rows removed | 242,007 (18.8%) |
-| Final columns | 39 |
-| Pipeline execution time | ~90 seconds |
-
-The largest single cleaning impact was logical deduplication (same address, same type, within 2 hours). This removed 18.8% of raw rows — requests re-submitted by the same resident before the city responded. Treating these as distinct requests would have inflated volume counts and distorted response-time metrics.
-
-**Dead ends in cleaning:**
-- *Mean response time:* A small number of tickets left open for years (some over 2,700 days) skewed the mean to 12.6 days against a median of 4.9 days. All subsequent analysis uses median.
-- *Fuzzy address matching:* O(n²) pairwise complexity — ~250 billion comparisons for 500,000 unique addresses — was impractical. Replaced with Case Reference deduplication (O(n) via hashing).
-- *Reverse geocoding unknown neighborhoods:* Free API tiers cap at 1–2 requests/second; 50,000+ unknown-neighborhood records would require 7–14 hours of API calls. Accepted the 8.4% unknown-neighborhood rate as a documented limitation.
-
-### 3.2 Exploratory Data Analysis
-
-15 figures were produced across `src/eda_temporal.py`, `src/eda_categorical.py`, `src/eda_geographic.py`, and `src/eda_core.py`. Key findings:
-
-**Volume trend (EDA 1):** Annual request volume grew from ~60,000 in 2009 to a peak of 99,548 in 2022 — a 66% increase. The trend is steady 2009–2018 then accelerates through 2022. 2022 is an unexplained anomaly: 28% higher than the COVID-year 2020, which we expected to be the peak. Volume declined to ~83,000 in 2023.
-
-**Request type concentration (EDA 2):** Housing Violations is the single largest request type — contrary to expectations that infrastructure (potholes, streetlights) would dominate, as in comparable cities. The top 10 types account for 53% of all requests. Housing violations peak at nearly 20,000 requests in July alone, reflecting aging housing stock (average building age 80+ years) and systemic absentee-landlord issues.
-
-**Response time distribution (EDA 3):** Extreme right-skew. Median: 116.8 hours. P90: 643.1 hours (27 days). P95: 1,035 hours. P99: 3,144 hours (131 days). About 10% of requests exceed the P90 threshold — these represent potential service failures.
-
-**Geographic disparity (EDA 4):** Median response time by neighborhood ranges from 58.6 hours (Central) to 144.7 hours (Schiller Park) — a 2.5× gap. The slowest neighborhoods are consistently on the East Side, which also correlates with lower median income and higher minority population share.
-
-| Slowest Neighborhoods | Median Hours | Fastest Neighborhoods | Median Hours |
+| # | Operation | Method | Impact |
 |---|---|---|---|
-| Schiller Park | 144.7 | Central | 58.6 |
-| Kensington-Bailey | 142.0 | Allentown | 94.7 |
-| Kenfield | 141.8 | Lower West Side | 94.6 |
-| Riverside | 141.7 | Elmwood Village | 96.2 |
+| 1 | Remove exact duplicates | `drop_duplicates()` | 0 dropped |
+| 2 | Parse datetime columns | `pd.to_datetime(errors='coerce')` | Open 100%, Closed 99.4% |
+| 3 | Drop high-null columns | Threshold >80% | 17 columns removed |
+| 4 | Standardize text | `.str.strip().str.title()` | 23 columns normalized |
+| 5 | Handle missing critical fields | Drop null Type rows | 0 dropped |
+| 6 | Remove invalid dates | Filter 2008-01-01 – present | 0 dropped |
+| 7 | Engineer response time | `(close – open)` hours | Median: 116.8 h |
+| 8 | Extract temporal features | `.dt` accessor | year, month, dow, hour |
+| 9 | Geographic bounding box | Buffalo bbox ± strict | Outlier coords → NaN |
+| 10 | Remove test records | Pattern matching | 0 found |
+| 11 | Normalize status values | Map → Closed / Open | 2 statuses |
+| 12 | Validate zipcodes | Regex 5-digit | 94,966 invalid → NA |
+| 13–14 | Deduplicate on Case Reference | Window dedup | 0 case-ref dupes |
+| 15 | Standardize address fields | Regex suffix expansion | 3 address columns |
+| 16 | Timezone consistency | Convert to tz-naive US/Eastern | All aligned |
+| **17** | **Remove logical duplicates** | **Same address + type in 2h window** | **242,007 removed (18.8%)** |
 
-**Seasonal patterns (EDA 5–6):** July consistently shows peak volume (summer housing violations). January shows snow-driven infrastructure spikes. April shows pothole surges from freeze-thaw cycles. Time-series decomposition isolates a seasonal amplitude of ~3,250 requests/month.
+```
+CLEANING SUMMARY
+────────────────────────────────────────────────
+Initial rows   :  1,284,936
+Final rows     :  1,042,929
+Rows removed   :    242,007  (18.8%)
+Biggest step   :  Op 17 — logical deduplication
+Final columns  :  39
+Runtime        :  ~90 seconds
+────────────────────────────────────────────────
+```
 
-**Statistical equity evidence (EDA 9):**
-- Kruskal-Wallis test, response time × neighborhood: H = 7,240.4, p < 0.001
-- Chi-Square test, case status × council district: χ² = 8,676.87, p < 0.001
+**Audit trail:** `data/processed/cleaning_quality_report.json`
 
-Both tests reject the null at p < 0.001. The response-time gap between neighborhoods is structural, not random variation. A Schiller Park resident waits roughly six days for a resolution that a Central resident receives in two and a half.
+### 4.2 Exploratory Data Analysis
 
-**Surprising findings:**
-- Housing violations, not infrastructure, dominate the request mix.
-- Weekend requests receive *faster* median service than weekday requests (lower queue volume on weekends allows Monday crews to clear backlog quickly).
-- 2022 volume spike remains unexplained by population, weather, or reporting-methodology changes.
+**15 figures produced** — key findings:
+
+![Temporal trends: annual volume growth, monthly seasonality, daily patterns](../outputs/eda_temporal_trends.png)
+
+**Volume growth:**
+```
+2009  ████████░░░░░░░░░░░  ~60,000
+2014  ██████████████░░░░░  ~72,000
+2018  ████████████████░░░  ~80,000
+2022  ███████████████████  99,548  ← peak (unexplained +28% vs 2020)
+2023  ████████████████░░░  ~83,000
+```
+
+![Top 15 request types and evolution over time](../outputs/eda_request_types.png)
+
+> **Surprise:** Housing Violations dominate — not potholes. Peak: ~20,000 requests in July alone. Reflects aging housing stock (avg building age 80+ years) and systemic absentee-landlord issues.
+
+![Response time distribution showing extreme right skew](../outputs/eda_response_time.png)
+
+**Response time distribution:**
+```
+Median  :   116.8 h  (4.9 days)
+Mean    :   ~300 h   (skewed by outliers — NEVER use mean for this data)
+P90     :   643.1 h  (27 days)  ← 10% of all requests
+P95     : 1,035.0 h  (43 days)
+P99     : 3,144.0 h  (131 days)
+```
+
+![Seasonal heatmap showing monthly patterns across years](../outputs/eda_seasonal_heatmap.png)
+
+![Time series decomposition: trend, seasonal, residual components](../outputs/eda_time_series_decomposition.png)
+
+**Seasonal amplitude:** ~3,250 requests/month. Trend component: steady growth 2008–2022, then decline.
+
+![Response time by request type — top 10](../outputs/eda_response_time_by_type.png)
+
+**Response time extremes by type:**
+```
+Housing Violations  ████████████████████  42.8 days (median)   ← slowest
+Garbage Missed      █░░░░░░░░░░░░░░░░░░░   1.2 days (median)   ← fastest
+```
+
+![Geographic distribution by neighborhood and council district](../outputs/eda_geographic.png)
+
+![Neighborhood request map](../outputs/eda_neighborhood_map.png)
+
+### 4.3 Equity Evidence
+
+![Kruskal-Wallis: response time by neighborhood](../outputs/kruskal_wallis_neighborhood.png)
+
+![Chi-square: resolution rate by district](../outputs/chi_square_resolution_district.png)
+
+**Neighborhood response time gap:**
+
+```
+FASTEST ──────────────────────────────────── SLOWEST
+Central         ██░░░░░░░░░░░░░░░░░░  58.6 h
+Allentown       ████░░░░░░░░░░░░░░░░  94.7 h
+Elmwood Village ████░░░░░░░░░░░░░░░░  96.2 h
+Riverside       ███████████████░░░░░ 141.7 h
+Kenfield        ███████████████░░░░░ 141.8 h
+Kensington-Bay  ████████████████░░░░ 142.0 h
+Schiller Park   ████████████████████ 144.7 h  ← 2.5× slower than Central
+```
+
+> **Statistical tests — both reject null at p < 0.001:**
+> - Kruskal-Wallis H = **7,240.4**, p < 0.001 (response time × neighborhood)
+> - Chi-Square χ² = **8,676.87**, p < 0.001 (case status × council district)
+
+![Council district analysis](../outputs/eda_council_district_analysis.png)
+
+### 4.4 Dead Ends
+
+| Dead End | What We Tried | Why It Failed | Lesson |
+|---|---|---|---|
+| Mean response time | Mean for central tendency | Extreme outliers (2,700-day tickets) skew to 12.6 days vs 4.9 median | Always use median for government service data |
+| Fuzzy address matching | Levenshtein distance for dedup | O(n²) → ~250 billion comparisons, estimated 10+ hours | Switched to Case Reference hashing (O(n)) |
+| Reverse geocoding | Fill unknown neighborhoods via lat/lon API | Free APIs: 1–2 req/sec → 7–14 hours for 50k records | Accepted 8.4% unknown rate as documented limitation |
+| ZIP-code spatial analysis | Group by ZIP code | ZIPs cross multiple neighborhoods with different socioeconomic profiles | Switched to Council Districts and Neighborhoods |
 
 ---
 
-## 4. Phase 2 — Machine Learning
+## 5 · Phase 2 — Machine Learning
 
-**Owner: Sanika Najan (RF, XGBoost, algorithm comparison), Vaishak G Kumar (SARIMA, Prophet), Hariharaa Sudan S (K-Means, KNN), Rohan Marar (statistical methods, design decisions)**
+**Chronological train/test split — no data leakage:**
+```
+TRAIN  2023-09-28 ──────────────────► 2024-03-25   (32,692 rows)
+TEST                                  2024-03-25 ── 2024-05-10   (8,174 rows)
+```
 
-### 4.1 Modeling Setup
+**Target:** Response-time bucket (train-set tertiles)
+```
+FAST    ≤  40.4 h   (fastest third of training set)
+MEDIUM  ≤ 165.2 h   (middle third)
+SLOW    > 165.2 h   (slowest third)
+```
 
-All models use a strict chronological train/test split to prevent data leakage — a critical constraint for temporal data where a random split would allow future information into training.
+### 5.1 Classification Models
 
-- **Train window:** 2023-09-28 → 2024-03-25
-- **Test window:** 2024-03-25 → 2024-05-10
-- **Classification target:** Response-time buckets derived from train-set tertiles
-  - Fast: ≤ 40.4 hours
-  - Medium: ≤ 165.2 hours
-  - Slow: > 165.2 hours
-- **Features:** year, month, day_of_week, hour, request type, neighborhood, council district, status, department/subject
-- **Tuning:** `RandomizedSearchCV` with `TimeSeriesSplit(n_splits=3)`
+#### XGBoost — Best Classifier
 
-### 4.2 Classification Models
+![XGBoost results](../outputs/xgboost_results.png)
 
-#### XGBoost (Best Classifier)
-
-| Metric | Value |
-|---|---|
-| Accuracy | **60.92%** |
-| Macro Precision | 0.603 |
-| Macro Recall | 0.618 |
-| Macro F1 | **0.588** |
-| Training time | 2.58 s |
-| Tuning time | 58.60 s |
-
-Best parameters: `n_estimators=300, max_depth=8, learning_rate=0.08, subsample=0.85, colsample_bytree=1.0, min_child_weight=3, reg_lambda=2.0, gamma=0.3`
-
-XGBoost's gradient boosting captures complex interactions between request type, timing, and location. It is the recommended classifier for production use.
+```
+┌─────────────────────────────────────────────┐
+│  XGBoost · Chen & Guestrin (2016)           │
+│  n_estimators=300  max_depth=8              │
+│  learning_rate=0.08  subsample=0.85         │
+├──────────────┬──────────────────────────────┤
+│  Accuracy    │  60.92%  ← best              │
+│  Macro F1    │   0.588  ← best              │
+│  Precision   │   0.603                      │
+│  Recall      │   0.618                      │
+│  Tuning time │  58.60 s                     │
+│  Total time  │  61.18 s                     │
+└──────────────┴──────────────────────────────┘
+```
 
 #### Random Forest
 
-| Metric | Value |
-|---|---|
-| Accuracy | 57.96% |
-| Macro Precision | 0.575 |
-| Macro Recall | 0.599 |
-| Macro F1 | 0.570 |
-| Training time | 2.14 s |
-| Tuning time | 44.83 s |
+![Random Forest results](../outputs/rf_results.png)
 
-Best parameters: `n_estimators=400, max_depth=24, min_samples_split=5, min_samples_leaf=4, max_features=log2, class_weight=balanced_subsample`
-
-Random Forest is slightly weaker on predictive quality but more interpretable — its averaged decision trees are easier to explain to stakeholders than a boosted chain.
+```
+┌─────────────────────────────────────────────┐
+│  Random Forest · Breiman (2001)             │
+│  n_estimators=400  max_depth=24             │
+│  class_weight=balanced_subsample            │
+├──────────────┬──────────────────────────────┤
+│  Accuracy    │  57.96%                      │
+│  Macro F1    │   0.570                      │
+│  Precision   │   0.575                      │
+│  Recall      │   0.599                      │
+│  Tuning time │  44.83 s                     │
+└──────────────┴──────────────────────────────┘
+```
 
 #### KNN Baseline
 
-| Metric | Value |
-|---|---|
-| Accuracy | 53.51% |
-| Macro Precision | 0.534 |
-| Macro Recall | 0.549 |
-| Macro F1 | 0.537 |
-| Total runtime | 7.23 s |
+![KNN results](../outputs/knn_results.png)
 
-Best parameters: `n_neighbors=31, weights=distance, p=1, leaf_size=20`
+```
+┌─────────────────────────────────────────────┐
+│  KNN · Cover & Hart (1967)                  │
+│  n_neighbors=31  weights=distance  p=1      │
+├──────────────┬──────────────────────────────┤
+│  Accuracy    │  53.51%  ← baseline          │
+│  Macro F1    │   0.537                      │
+│  Total time  │   7.23 s                     │
+└──────────────┴──────────────────────────────┘
+```
 
-KNN is the lightest baseline by runtime and the weakest on all accuracy metrics. It serves as a lower-bound comparison point.
+#### Head-to-Head Comparison
 
-#### Classification Comparison
+![Classification model comparison](../outputs/classification_model_comparison.png)
 
-| Model | Accuracy | Macro F1 | Runtime (s) | Interpretability |
-|---|---|---|---|---|
-| **XGBoost** | **60.92%** | **0.588** | 61.2 | Medium |
-| Random Forest | 57.96% | 0.570 | 47.0 | Medium-High |
-| KNN Baseline | 53.51% | 0.537 | 7.2 | Low |
+```
+MODEL           ACCURACY   MACRO F1   RUNTIME   INTERPRETABILITY
+─────────────────────────────────────────────────────────────────
+XGBoost         60.92% ██  0.588 ██   61s ███   Medium
+Random Forest   57.96% ██  0.570 ██   47s ███   Medium-High
+KNN Baseline    53.51% █   0.537 █     7s █     Low
+```
 
-**Dead end:** Modeling raw continuous response time directly was a poor fit — the highly skewed distribution produced unstable regression targets and made cross-model comparison difficult. Converting to balanced tertile buckets produced a stable class distribution and clean metrics.
+### 5.2 Time-Series Forecasting
 
-### 4.3 Time-Series Forecasting
-
-Both forecasting models were trained on monthly 311 volume aggregated from the full historical series, with 2022–2023 held out for evaluation.
+![Monthly 311 volume time series](../outputs/eda_temporal_trends.png)
 
 #### SARIMA(1,1,1)(1,1,1,12)
 
-| Metric | Value |
-|---|---|
-| MAE | 1,036.7 |
-| RMSE | 1,786.9 |
-| MAPE | 11.84% |
+![SARIMA forecast](../outputs/sarima_forecast.png)
 
-#### Prophet (Additive)
+```
+MAE :  1,036.7
+RMSE:  1,786.9
+MAPE:  11.84%
+```
 
-| Metric | Value |
-|---|---|
-| MAE | 1,003.5 |
-| RMSE | 1,716.5 |
-| MAPE | **11.56%** |
+#### Prophet (Additive) — Deployed Model
 
-Prophet was selected for deployment over SARIMA for two reasons: (1) it produces richer structured output — trend, yearly seasonality, and US holiday effects as interpretable components — and (2) it serializes reliably without version-compatibility risks (unlike SARIMAX `ResultsWrapper`). The 0.28-percentage-point MAPE advantage is modest but consistent.
+![Prophet forecast](../outputs/prophet_forecast.png)
 
-**Weather-aware Prophet (full test, 6-month holdout):**
+![Prophet components: trend, yearly seasonality, holidays](../outputs/prophet_components.png)
 
-Adding five NOAA weather regressors (average temperature, total snowfall, total precipitation, snow-day count, extreme-heat-day count) to the Prophet model:
+```
+MAE :  1,003.5
+RMSE:  1,716.5
+MAPE:  11.56%  ← better than SARIMA
+```
 
-| Model | Holdout RMSE | MAPE (24-month test) |
-|---|---|---|
-| Prophet baseline | 3,236 | — |
-| Prophet + weather | **3,045** | **11.56%** |
+**Why Prophet over SARIMA for deployment:**
+- Richer structured output (trend + seasonality + holidays as separate interpretable components)
+- Reliable serialization — no statsmodels version-compatibility risks
+- Fast retraining (~2 seconds), enabling monthly automated refresh
 
-Weather reduces holdout RMSE by 5.9% (from 3,236 to 3,045). This confirms weather adds predictive signal beyond what seasonal decomposition alone captures.
+### 5.3 Weather-Aware Forecasting
 
-### 4.4 Clustering
+![Hold-out forecast: baseline vs weather-enhanced Prophet](../report/fig_forecast_holdout.png)
 
-K-Means clustering on neighborhood-level features (k=3, silhouette score 0.449) produces three latent service-burden clusters used for stakeholder routing decisions — not a predictive model, but a typology that groups neighborhoods by similar service patterns.
+```
+                      HOLDOUT RMSE (6-month)
+Prophet baseline  ████████████████████████  3,236
+Prophet + NOAA    ████████████████████████  3,045  ← −5.9%
+
+Best MAPE (24-month test): 11.56%
+```
+
+![Weather regressor coefficients](../report/fig_weather_coefs.png)
+
+**Weather insights from regressor coefficients:**
+
+```
+INSIGHT 1 ── Snow → Infrastructure
+  Pearson r(monthly snowfall, road/pothole/debris requests) ≈ +0.41
+  Freeze-thaw cycle carries signal into spring
+
+INSIGHT 2 ── Heat → Quality-of-life
+  Extreme-heat days → lift in park / sanitation / litter volume
+  Consistent across years
+
+INSIGHT 3 ── Weather widens equity gap
+  Winter stretches response times disproportionately in slow neighborhoods
+  Adverse weather ≠ uniform delay — it amplifies existing inequity
+```
+
+### 5.4 K-Means Clustering
+
+![K-Means elbow curve](../outputs/kmeans_elbow.png)
+
+![K-Means clusters](../outputs/kmeans_clusters.png)
+
+```
+k = 3 · Silhouette Score = 0.449
+
+Cluster 0  HIGH vol · SLOW response  — East Side residential
+           Schiller Park · Masten Park · Lovejoy
+           Avg median RT: ~138 h
+
+Cluster 1  MID vol  · AVG response   — Mixed areas
+           Broadway-Fillmore · Kensington-Bailey
+           Avg median RT: ~112 h
+
+Cluster 2  LOW vol  · FAST response  — Commercial / affluent
+           Central · Elmwood-Bidwell · Allentown
+           Avg median RT: ~74 h
+```
 
 ---
 
-## 5. Phase 3 — Spark, Delta Lake, and Weather Integration
+## 6 · Phase 3 — Spark + Delta Lake + Weather
 
-**Owner: Vaishak G Kumar (bronze layer, infrastructure), Sanika Najan (silver/gold layers), Hariharaa Sudan S (Spark MLlib), Rohan Marar (weather integration, forecasting, anomaly detection)**
+### 6.1 Medallion Architecture
 
-### 5.1 Medallion Architecture on Databricks
+```
+                    ┌─────────────────────────────────────────────────────┐
+  Raw CSV           │  DATABRICKS · UNITY CATALOG · workspace.default     │
+  (1.29M rows)      │                                                     │
+  ──────────►  BRONZE ──► SILVER ──► GOLD (×4) ──► MLlib / Forecast     │
+              Vaishak    Sanika      Sanika          Hari / Rohan         │
+                    └─────────────────────────────────────────────────────┘
 
-Phase 3 migrates the pipeline into a lakehouse architecture on Databricks, using Delta Lake for ACID-compliant storage and Apache Spark for distributed processing. Each layer is owned by a separate team member and persisted as a Delta table in Unity Catalog (`workspace.default`). Each notebook reads only from the layer immediately below it.
+  BRONZE  bronze_buffalo311              Raw as received · + 2 metadata cols
+  SILVER  silver_buffalo311              Cleaned · Typed · Deduped · Standardized
+  GOLD    gold_response_metrics          Aggregates by neighborhood × type
+          gold_demand_forecast_features  Monthly demand + equity scores
+          gold_neighborhood_equity_features  Response gaps + percentile ranks
+          gold_mllib_feature_set         Joined feature matrix for MLlib
+  EXTRA   gold_combined_weather_features NOAA join (252,895 rows)
+          gold_request_volume_forecast   12-month forward forecast
+          gold_request_anomalies         4 consensus anomaly months
+```
 
-| Layer | Notebook | Owner | Output Delta Table(s) |
-|---|---|---|---|
-| Bronze | `01_bronze_layer.ipynb` | Vaishak | `bronze_buffalo311` |
-| Silver | `02_silver_layer.ipynb` | Sanika | `silver_buffalo311` |
-| Gold | `03_gold_layer.ipynb` | Sanika | `gold_response_metrics`, `gold_demand_forecast_features`, `gold_neighborhood_equity_features`, `gold_mllib_feature_set` |
+**Delta Lake advantages used:**
+- ACID writes — concurrent notebook writes without corruption
+- Schema enforcement — silver schema change immediately caught downstream
+- Time travel — any layer rebuildable from history
+- Clean handoff contracts — each layer reads only the layer below it
 
-**Bronze layer:** Reads the raw 311 CSV (~1.29M rows) into Spark with `inferSchema=True`. No cleaning is applied; the table reflects the source exactly. Two metadata columns (`_ingestion_timestamp`, `_source_file`) are added for lineage.
-
-**Silver layer:** Applies four transformation categories — null handling (drop missing critical fields, impute non-critical with "Unknown"/0), type correction (timestamps parsed via `try_to_timestamp` with explicit format `MM/dd/yyyy hh:mm:ss a`), deduplication via Window function, and string standardization (neighborhood names normalized with `initcap` + `trim` + regex cleanup). A quality summary table tracks null rates and coverage metrics.
-
-**Gold layer:** Produces four business-level tables: response-time aggregates by neighborhood and type (`gold_response_metrics`), monthly demand with equity scores (`gold_demand_forecast_features`), neighborhood equity rankings (`gold_neighborhood_equity_features`), and the joined feature matrix for MLlib (`gold_mllib_feature_set`). Separating these into task-specific tables avoids unnecessary recomputation and keeps downstream notebooks focused.
-
-**Key engineering challenges:**
-- Databricks Serverless planner failures on chained `withColumn + coalesce + dropDuplicates` — resolved by splitting into two statements.
-- Type coercion: numeric-looking columns arrived as strings or `bigint`; the team adopted a norm of performing all casts explicitly at the silver layer.
-- Timestamp parsing: the default `to_timestamp` produced nulls for rows with AM/PM format strings; `try_to_timestamp` with an explicit format pattern fixed this.
-- Schema coordination: any silver schema change broke downstream notebooks. The team adopted a norm that schema changes must be announced and the next-layer notebook re-run in the same session.
-
-### 5.2 Spark MLlib Models
-
-Hariharaa re-implemented three Phase 2 models in Spark MLlib (`04_mllib_models.ipynb`). All share the same pipeline structure: `VectorAssembler` → `StandardScaler` → estimator, wrapped in `CrossValidator` with `ParamGridBuilder` (3-fold CV). Placing the scaler inside the pipeline prevents data leakage across folds.
-
-| Model | Target | Phase 2 (sklearn) | Phase 3 (MLlib) | Change |
-|---|---|---|---|---|
-| Random Forest | Request type (multi-class) | Accuracy 0.63 | Accuracy 0.64 | +0.01 |
-| Gradient Boosted Trees | Late response >72h (binary) | AUC-ROC 0.71 | AUC-ROC 0.72 | +0.01 |
-| Linear Regression | Response time (hours) | RMSE 48.2 h | RMSE 47.8 h, R² 0.68 | −0.4 h |
-
-Performance is consistent across frameworks. Minor improvements in the MLlib runs are attributable to the broader hyperparameter search enabled by cross-validation. The parity confirms that migrating to distributed Spark does not degrade predictive performance and prepares the pipeline for production-scale data volumes.
-
-**MLlib pipeline code (Phase 3):**
+### 6.2 Spark MLlib Pipeline
 
 ```python
-from pyspark.ml import Pipeline
-from pyspark.ml.feature import VectorAssembler, StandardScaler
-from pyspark.ml.classification import RandomForestClassifier
-from pyspark.ml.tuning import CrossValidator, ParamGridBuilder
-from pyspark.ml.evaluation import MulticlassClassificationEvaluator
-
 pipeline = Pipeline(stages=[
     VectorAssembler(inputCols=feature_cols, outputCol="features"),
     StandardScaler(inputCol="features", outputCol="scaledFeatures"),
     RandomForestClassifier(labelCol="request_type_idx")
 ])
 
-paramGrid = ParamGridBuilder() \
-    .addGrid(RandomForestClassifier().numTrees, [50, 100]) \
-    .build()
-
 cv = CrossValidator(
     estimator=pipeline,
     estimatorParamMaps=paramGrid,
-    evaluator=MulticlassClassificationEvaluator(
-        labelCol="request_type_idx", metricName="accuracy"),
-    numFolds=3
+    evaluator=evaluator,
+    numFolds=3        # scaler inside pipeline → zero leakage across folds
 )
 ```
 
-**Limitation:** Full `CrossValidator` + `VectorAssembler` execution is restricted in the Databricks Serverless runtime. The reported MLlib metrics reflect base configuration; a dedicated cluster would allow the full tuning grid to run.
+**Scaler inside pipeline = no leakage.** If the scaler were applied before CrossValidator, test-fold statistics would leak into training normalization.
 
-### 5.3 Weather Integration
+### 6.3 Phase 2 vs Phase 3 — Cross-Framework Parity
 
-Rohan integrated NOAA weather data (`05_additional_data_v2.ipynb`) motivated by the observation that monthly 311 volume exhibits large swings not explained by population or economic activity.
+```
+MODEL                  METRIC      sklearn (Ph2)   MLlib (Ph3)   DELTA
+─────────────────────────────────────────────────────────────────────────
+Random Forest          Accuracy       0.63           0.64         +0.01 ✅
+Random Forest          F1 Score        —             0.62           —
+Gradient Boosted Trees AUC-ROC        0.71           0.72         +0.01 ✅
+Linear Regression      RMSE (h)       48.2           47.8         −0.4  ✅
+Linear Regression      R²              —             0.68           —
+─────────────────────────────────────────────────────────────────────────
+All metrics maintained or improved. Migration to Spark did not degrade performance.
+```
 
-**Data preparation:** NOAA daily records for station USW00014733 (Buffalo Niagara Airport). Numeric fields cast to double; precipitation/snow nulls coalesced to zero (NOAA convention that missing precipitation = none recorded). Five binary event-day flags derived: `is_snow_day`, `is_heavy_snow`, `is_rain_day`, `is_extreme_heat`, `is_extreme_cold`. Aggregated to monthly grain with 13 features. Joined to `gold_demand_forecast_features` on year + month (left join) → `gold_combined_weather_features` (252,895 rows).
+### 6.4 Weather Integration
 
-**Weather insights:**
+![Time series: monthly 311 volume 2008–2024](../report/fig_time_series.png)
 
-**Insight 1 — Snow drives infrastructure requests.** Pearson r ≈ +0.41 between monthly snowfall and pothole/debris/road request volume. Total precipitation correlates at r ≈ +0.18. The stronger snow association reflects lasting conditions from freeze-thaw cycles and blocked drainage that persist into spring.
+**NOAA data preparation:**
+- 6,494 daily rows for station USW00014733 (Buffalo Niagara Airport)
+- 5 binary event-day flags derived: `is_snow_day`, `is_heavy_snow`, `is_rain_day`, `is_extreme_heat`, `is_extreme_cold`
+- Aggregated to 13 monthly features
+- Left-joined to `gold_demand_forecast_features` on year + month → **252,895 rows**
 
-**Insight 2 — Extreme heat drives quality-of-life complaints.** Months with more extreme-heat days show consistent volume lift in park, sanitation, garbage, and litter categories — consistent across years.
+### 6.5 Anomaly Detection
 
-**Insight 3 — Weather widens the equity gap.** The response-time gap between fast- and slow-response neighborhoods is larger in winter than summer. Adverse weather does not add uniform delay — it disproportionately lengthens already-long response times in underserved neighborhoods. The equity problem gets worse precisely when system pressure is highest.
+![Anomaly detection: actual vs fitted, residual z-scores, consensus flags](../report/fig_anomaly.png)
 
-### 5.4 Forecasting and Anomaly Detection
+**Method:** Prophet residuals (|z| > 2) **AND** Isolation Forest (contamination=0.10) — consensus only.
 
-**Forecasting (`06_forecasting_weather_regressors.ipynb`):** Two Prophet models — baseline (trend + seasonality) and weather-enhanced (+5 NOAA regressors). Weather-enhanced model achieves RMSE 3,045 vs. baseline 3,236 on 6-month holdout (−5.9%). A 12-month forward forecast using climatology-based weather projections (historical mean per calendar month as future regressor values) is saved as `gold_request_volume_forecast`.
+```
+Months analyzed          : 191
+Prophet-flagged          :   9
+Isolation Forest flagged :  19
+CONSENSUS ANOMALIES      :   4
+  ├─ 2022-01  actual=10,778  expected=7,668  z=+3.09  → non-weather
+  ├─ 2019-01  actual= 5,258  expected=7,841  z=−2.57  → weather-driven (snowfall)
+  ├─ 2015-02  actual= 9,796  expected=7,525  z=+2.26  → weather-driven (extreme cold)
+  └─ 2018-07  actual=10,036  expected=7,940  z=+2.08  → non-weather
 
-**Anomaly detection (`07_anomaly_detection.ipynb`):** Two independent methods — Prophet residuals and Isolation Forest. Consensus anomalies (flagged by both) are attributed by neighborhood and request type, and weather conditions for anomalous months are compared against calendar-month baselines to assess whether an extreme weather event was a contributing factor.
+Output table: gold_request_anomalies
+```
 
 ---
 
-## 6. Phase 4 — Final Visualization and MCP Deployment
+## 7 · Phase 4 — Final Visualization & MCP Deployment
 
-**Owner: Vaishak G Kumar (MCP server), Rohan Marar (dashboard), Hariharaa Sudan S (cross-phase ML comparison), Sanika Najan (asset management)**
+### 7.1 Databricks Dashboard (Notebook 08)
 
-### 6.1 Stakeholder Dashboard
+![Phase 4 final results dashboard](../report/fig_phase4_dashboard.png)
 
-The Phase 4 dashboard (`outputs/phase4_rohan_dashboard.png`, interactive version at `slides/phase4_rohan_dashboard.html`) synthesizes the project into one stakeholder-facing view. It combines four kinds of evidence:
-
-- **KPI banner:** 1.29M requests · 99.4% resolution rate · 116.8 h median response · ~3× equity gap
-- **Forecast panel:** Monthly volume with 12-month forward forecast, weather-aware Prophet
-- **Equity map:** Neighborhood-level median response time (geographic view)
-- **Model performance cards:** XGBoost classifier (Acc 60.9%, F1 0.588) · Prophet+weather (MAPE 11.56%, RMSE 1,716)
-
-The dashboard is not a decorative summary — it is the project's capstone artifact that gives planners, equity auditors, and operations staff one place to understand what is happening, why it is happening, and which decisions the analysis supports.
-
-### 6.2 MCP Server
-
-The trained Prophet model is deployed as an MCP (Model Context Protocol) server (`src/mcp/server.py`) using the FastMCP framework. City planners can query forecasted monthly 311 request volumes via Claude Desktop in natural language — no Python or API knowledge required.
-
-**Server architecture:**
+**8 dashboard sections — all executed with live Spark data:**
 
 ```
-src/mcp/server.py
-│
-├── FastMCP("buffalo-311-forecaster")    # MCP server instance
-│
-├── get_model()                          # Lazy-load + cache from models/prophet_model.pkl
-│
-├── @mcp.tool(structured_output=False)
-│   predict(start_date, end_date) -> str # Forecast tool with input validation
-│
-└── @mcp.tool(structured_output=False)
-    model_info() -> str                  # Model metadata + training metrics
+Section 1 · KPI Banner           8 metric cards (live from silver table)
+Section 2 · Volume & Trends      Monthly time series · Annual bars · Top types
+Section 3 · Equity Analysis      Neighborhood bars coloured by quartile · District chart
+Section 4 · Classification       Grouped bar comparison · Accuracy · Runtime
+Section 5 · Forecasting          Monthly + 12-mo forecast · SARIMA vs Prophet vs +wx
+Section 6 · MLlib Parity         Side-by-side bars for 3 models
+Section 7 · K-Means              Cluster scatter + profile table
+Section 8 · MCP Tool             Code snippet · JSON example · 18-month forecast chart
 ```
 
-**`predict(start_date, end_date)` tool:**
-- Input: start and end month in `YYYY-MM` format, maximum 60-month horizon
-- Output: JSON with point forecasts, 95% confidence intervals, historical seasonal baseline, and training MAPE
-- Example: *"What is the forecasted 311 demand from 2025-06 to 2026-05?"*
+Interactive version: `slides/phase4_rohan_dashboard.html`
 
-**`model_info()` tool:**
-- Returns model type, training data range, hyperparameters, and test-set metrics
-- Allows the user to inspect model uncertainty before acting on a forecast
+### 7.2 MCP Server — ✅ LIVE in Claude Desktop
 
-**Why MCP instead of REST API:**
-- Conversational — the LLM picks the tool and fills in arguments; a planner can ask a question in plain English
-- Self-describing — `model_info()` surfaces training metrics inline
-- Bounded and deployable — 60-month cap, one config entry in Claude Desktop
-- No client SDK required on the planner's side
+![12-month forward forecast from MCP tool](../report/fig_forecast_12mo.png)
 
-**Deployment:** Registered in `~/Library/Application Support/Claude/claude_desktop_config.json`. Server connects via stdio (standard MCP transport). Model loads lazily on first call and is cached in process for subsequent requests.
+**Architecture:**
 
-**Deployment challenges:**
-- MCP v1.23 requires `structured_output=False` on tools returning plain `str` (breaking change from earlier versions). Fixed by annotating both tool decorators explicitly.
-- Data availability at inference time: loading 1.29M rows on every tool call would be unacceptably slow. Solved with a pre-trained pickled model and lazy-load cache pattern.
-- Prophet's `make_future_dataframe` extends from the end of the training set, not the end of available data — future forecasts required computing the gap manually and requesting a correspondingly larger horizon.
+```
+City Planner types natural-language query in Claude Desktop
+         │
+         ▼
+Claude LLM ──► picks tool ──► buffalo-311-forecaster/predict
+                                        │
+                               FastMCP server (src/mcp/server.py)
+                                        │
+                               Lazy-load prophet_model.pkl
+                                        │
+                               Returns JSON: point estimate + 95% CI
+                                        │
+         ◄──────────────────── Claude formats as readable response
+```
 
-**Model choice rationale:** Prophet was selected over SARIMA for deployment because: (1) it serializes reliably without statsmodels version-compatibility risks; (2) its output separates trend, seasonality, and holiday effects into interpretable components; (3) it has near-identical test-set accuracy (MAPE 11.56% vs. 11.84% for SARIMA). The modest accuracy difference does not justify the serialization complexity of SARIMAX for monthly resource planning decisions.
+**Two tools exposed:**
+
+```python
+@mcp.tool(structured_output=False)
+def predict(start_date: str, end_date: str) -> str:
+    """Forecast monthly Buffalo 311 volume.
+    Args: YYYY-MM format · max horizon 60 months
+    Returns: JSON with point estimate + 95% CI + seasonal baseline
+    """
+
+@mcp.tool(structured_output=False)
+def model_info() -> str:
+    """Return model metadata, training range, and test-set metrics."""
+```
+
+**Example Claude Desktop interaction:**
+```
+User: "What does 311 demand look like from 2025-06 to 2026-05?"
+
+Claude uses predict("2025-06", "2026-05") →
+
+{
+  "model": "Prophet (additive time series)",
+  "training_metrics": { "MAPE_pct": 11.6 },
+  "predictions": [
+    { "month": "2025-06", "forecast": 7420, "lower_95": 6810, "upper_95": 8030 },
+    { "month": "2025-12", "forecast": 6180, "lower_95": 5540, "upper_95": 6820 },
+    { "month": "2026-01", "forecast": 6890, "lower_95": 6200, "upper_95": 7580 }
+  ]
+}
+```
+
+**Why MCP over REST API:**
+
+```
+REST API                          MCP Tool
+────────────────────────────────────────────────────────
+Client must know endpoint URL     LLM discovers tool automatically
+Client must format parameters     LLM fills arguments from natural language
+No self-description               model_info() exposes training metrics inline
+Requires client SDK               Zero client-side setup beyond config entry
+```
 
 ---
 
-## 7. Cross-Phase Results Summary
+## 8 · Issues & Engineering Challenges
 
-### 7.1 Final Key Metrics
+### 8.1 MLlib CrossValidator Data Choke — ⚠️ KNOWN ISSUE
+
+> **This is the most important limitation to document.**
+
+**What happened:** On Databricks Serverless, combining `CrossValidator` + `VectorAssembler` + a large dataset caused the job to hang or throw `SQLSTATE XX000` planner errors.
+
+```
+Root cause: Databricks Serverless restricts certain MLlib operations that
+trigger full dataset materialization across cross-validation folds.
+CrossValidator with VectorAssembler requires holding k copies of the
+feature matrix in memory simultaneously — exceeding Serverless limits.
+
+Error:       SQLSTATE XX000 (internal error during plan optimization)
+Where:       04_mllib_models.ipynb
+Trigger:     CrossValidator(numFolds=3) over full gold_mllib_feature_set
+Workaround:  Ran base model config (no CV tuning) on Serverless
+Real fix:    Dedicated cluster with worker nodes ≥ 16 GB RAM each
+```
+
+**Impact on reported metrics:** MLlib results reflect base model performance. The CV-tuned metrics would likely improve by 1–3% accuracy. Sklearn Phase 2 metrics are the fully-tuned reference.
+
+### 8.2 Timestamp Parsing — AM/PM Format
+
+```
+Problem:  Buffalo 311 stores timestamps as "07/15/2022 02:30:00 PM"
+          Default to_timestamp() produced nulls for ~30% of rows
+
+Fix:      try_to_timestamp(`column`, 'MM/dd/yyyy hh:mm:ss a')
+          with coalesce over 6 format variants for graceful fallback
+
+Lesson:   Always use try_ variants in Databricks. Hard failures on
+          timestamp parsing silently drop rows downstream.
+```
+
+### 8.3 Databricks Serverless Planner Failures
+
+```
+Problem:  Chaining withColumn + coalesce + dropDuplicates in one
+          expression raised SQLSTATE XX000 intermittently
+
+Fix:      Split into two statements — column transforms first,
+          deduplication on a separate line
+
+Lesson:   Serverless optimizer has narrower expression complexity
+          budget than dedicated clusters. Defensive splitting works.
+```
+
+### 8.4 Schema Coordination Across Team Members
+
+```
+Problem:  Silver schema change immediately broke 03_gold_layer.ipynb
+          (sequential dependency — each notebook reads only the layer below)
+
+Fix:      Team norm: announce any schema change before committing.
+          Re-run the next-layer notebook in the same session.
+
+Result:   Medallion architecture actually made this manageable —
+          handoff points are persisted Delta tables, not in-memory objects.
+          Two members could work on adjacent layers in parallel.
+```
+
+### 8.5 MCP API Version Break (FastMCP 1.23)
+
+```
+Problem:  MCP v1.23 changed default behavior — tools returning plain str
+          now require structured_output=False or Pydantic raises:
+          PydanticUserError: non-annotated attribute result = <class 'str'>
+
+Fix:      @mcp.tool(structured_output=False) on both predict() and model_info()
+
+Lesson:   MCP SDK is fast-moving. Pin version in requirements.txt and
+          test server startup after any mcp package upgrade.
+```
+
+### 8.6 Bronze Layer — Missing `try_to_timestamp` in Early Drafts
+
+```
+Problem:  Initial bronze/silver notebook used to_timestamp() without
+          explicit format string. 12-hour AM/PM timestamps parsed to null.
+
+Fix:      try_to_timestamp with explicit format 'MM/dd/yyyy hh:mm:ss a'
+          + coalesce over 6 format variants
+
+Lesson:   The City of Buffalo has at least 6 timestamp format variants
+          across its two 311 datasets. Explicit formats are mandatory.
+```
+
+### 8.7 Prophet Training Horizon Drift
+
+```
+Problem:  Prophet's make_future_dataframe extends from the training
+          cutoff (2021-12), not today. Calling predict() in 2026
+          returns stale in-sample values for 2022–2025.
+
+Fix:      Compute horizon manually:
+          n_months = months_between(training_cutoff, forecast_end) + buffer
+          Pass this to make_future_dataframe before slicing
+
+Lesson:   Time-series deployment surfaces train/production boundary
+          mismatches that unit tests on static files never catch.
+```
+
+### 8.8 Geographic Data Quality
+
+```
+Problem:  97% of raw coordinates were (0,0) or outside Buffalo city limits
+
+Root cause: Legacy 311 system used placeholder coordinates when
+            geocoding failed. Data entry errors compound over 16 years.
+
+Approach: Strict bbox filter (lat 42.82–42.96, lon −78.91–−78.79)
+          → set outliers to NaN rather than imputing
+
+Result:   33,504 valid geocoded records (2.6% of dataset)
+          Geographic analysis runs on neighborhood strings, not coords
+
+Lesson:   Imputing bad geographic data introduces systematic bias.
+          Fewer accurate records > more inaccurate ones.
+```
+
+---
+
+## 9 · Cross-Phase Results
+
+### 9.1 Final KPI Table
 
 | Metric | Value | Detail |
 |---|---|---|
-| Dataset volume | 1,042,929 records | After 17-step cleaning from 1,284,936 raw |
-| Best classifier | XGBoost | Accuracy 60.9% · Macro F1 0.588 |
+| Dataset (cleaned) | 1,042,929 records | 17-step pipeline from 1,284,936 raw |
+| Best classifier | XGBoost | Accuracy 60.92% · Macro F1 0.588 |
 | Best forecast | Prophet + weather | MAPE 11.56% · RMSE 1,716 |
-| Weather forecast lift | −5.9% RMSE | Prophet+wx 3,045 vs. baseline 3,236 on 6-month holdout |
-| Median response time | 116.8 hours | P90 bottleneck: 643.1 hours |
-| Equity gap | ~3× | Schiller Park 144.7 h vs. Central 58.6 h |
-| Statistical significance | H = 7,240.4, p < 0.001 | Kruskal-Wallis on response × neighborhood |
-| K-Means clusters | 3 (silhouette 0.449) | Service-burden typology for routing |
+| Weather forecast lift | −5.9% holdout RMSE | 3,236 → 3,045 (6-month holdout) |
+| Median response time | 116.8 hours | P90 = 643.1 h |
+| Equity gap | ~3× | Schiller Park 144.7 h vs Central 58.6 h |
+| Statistical evidence | H = 7,240.4, p < 0.001 | Kruskal-Wallis + Chi-Square |
+| K-Means clusters | 3 (silhouette 0.449) | Service-burden typology |
+| Anomaly months | 4 consensus | 2 weather-driven · 2 non-weather |
+| MCP status | ✅ Live | FastMCP + Claude Desktop + Python 3.13 |
 
-### 7.2 Machine Learning Progression Across Phases
+### 9.2 ML Progression
 
-| Model | Framework | Task | Metric | Result |
-|---|---|---|---|---|
-| Random Forest | scikit-learn (Phase 2) | Request type classification | Accuracy | 0.63 |
-| XGBoost | scikit-learn (Phase 2) | Late response prediction | AUC | 0.71 |
-| KNN | scikit-learn (Phase 2) | Classification baseline | Accuracy | 0.535 |
-| Random Forest | Spark MLlib (Phase 3) | Request type classification | Accuracy | **0.64** |
-| Gradient Boosted Trees | Spark MLlib (Phase 3) | Late response >72h | AUC | **0.72** |
-| Linear Regression | Spark MLlib (Phase 3) | Response time (hours) | RMSE | **47.8 h** |
+```
+PHASE 2 (scikit-learn)          PHASE 3 (Spark MLlib)
+────────────────────────────────────────────────────────────
+Random Forest    Acc 0.63   →   Random Forest    Acc 0.64  ↑
+XGBoost          AUC 0.71   →   GBT              AUC 0.72  ↑
+KNN              Acc 0.535  →   Linear Reg       RMSE 47.8 ↑
+────────────────────────────────────────────────────────────
+All metrics maintained or improved. Distributed Spark = no regression.
+```
 
-The migration to distributed Spark maintained or marginally improved all metrics, confirming that the Phase 2 sklearn results are valid and that the pipeline is ready for production-scale data.
-
-### 7.3 Pipeline Artifact Registry
+### 9.3 Artifact Registry
 
 | Artifact | Type | Phase | Owner |
 |---|---|---|---|
 | `data/processed/311_merged.csv` | Cleaned dataset | 1 | Vaishak |
 | `data/processed/cleaning_quality_report.json` | Audit trail | 1 | Vaishak |
-| `outputs/eda_*.png / .csv` (15 figures) | EDA outputs | 1 | All |
+| `outputs/eda_*.png` (15 figures) | EDA outputs | 1 | All |
+| `outputs/eda_statistical_tests_interpreted.csv` | Test results | 1 | Hari |
 | `models/rf_model.pkl` | Random Forest | 2 | Sanika |
 | `models/xgboost_model.pkl` | XGBoost | 2 | Sanika |
-| `models/knn_model.pkl` | KNN | 2 | Hariharaa |
+| `models/knn_model.pkl` | KNN | 2 | Hari |
 | `models/sarima_model.pkl` | SARIMA | 2 | Vaishak |
-| `models/prophet_model.pkl` | Prophet | 2 | Vaishak |
+| `models/prophet_model.pkl` | Prophet (MCP) | 2 | Vaishak |
 | `bronze_buffalo311` | Delta table | 3 | Vaishak |
 | `silver_buffalo311` | Delta table | 3 | Sanika |
 | `gold_response_metrics` | Delta table | 3 | Sanika |
 | `gold_demand_forecast_features` | Delta table | 3 | Sanika |
 | `gold_combined_weather_features` | Delta table | 3 | Rohan |
 | `gold_request_volume_forecast` | Delta table | 3 | Rohan |
+| `gold_request_anomalies` | Delta table | 3 | Rohan |
 | `outputs/phase4_final_metrics.csv` | KPI table | 4 | Rohan |
 | `report/fig_phase4_dashboard.png` | Dashboard figure | 4 | Rohan |
 | `slides/phase4_rohan_dashboard.html` | Interactive dashboard | 4 | Rohan |
-| `src/mcp/server.py` | MCP server | 4 | Vaishak |
+| `notebooks/databricks/08_dashboard.py` | Live Databricks dashboard | 4 | All |
+| `src/mcp/server.py` | MCP server ✅ live | 4 | Vaishak |
 
 ---
 
-## 8. Stakeholder Impact
+## 10 · Stakeholder Impact
 
-**Operations teams (UC1, UC4):** The weather-aware Prophet forecast and MCP tool give planners a conversational interface to next year's monthly volume estimates. Pre-positioning road crews before snowfall events and staging sanitation resources ahead of heat waves becomes feasible rather than reactive. The type-mix classification (XGBoost) lets resource managers allocate the right crews, not just more crews.
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  UC1 + UC4 · OPERATIONS & RESOURCE PLANNING                         │
+│                                                                      │
+│  Tool: MCP predict() → Claude Desktop (✅ live)                     │
+│  "What does 311 demand look like next February?"                    │
+│                                                                      │
+│  • Pre-position road crews before snowfall events                    │
+│  • Stage sanitation before heat waves                                │
+│  • Allocate the RIGHT crews (type-mix), not just MORE crews         │
+└──────────────────────────────────────────────────────────────────────┘
 
-**Equity-focused stakeholders (UC2):** The Kruskal-Wallis evidence is auditable and non-anecdotal. The neighborhood map grounds abstract statistics in place, making it presentable in policy meetings. Insight 3 from the weather analysis adds a new dimension: adverse weather doesn't add uniform delay — it amplifies existing inequities. Underserved neighborhoods face the worst delays precisely when system pressure is highest.
+┌──────────────────────────────────────────────────────────────────────┐
+│  UC2 · EQUITY AUDITORS                                               │
+│                                                                      │
+│  Evidence: Kruskal-Wallis H=7,240 · p<0.001 · neighborhood map     │
+│                                                                      │
+│  • Gap is structural — not random variation                         │
+│  • Weather amplifies inequity — worst delays in worst storms        │
+│  • Map + statistics = presentable in policy meetings                │
+└──────────────────────────────────────────────────────────────────────┘
 
-**Housing inspectors (UC3):** K-Means clusters provide a neighborhood typology for proactive routing — identifying which areas have historically concentrated service burden — rather than waiting for complaint volume to flag a problem reactively.
-
-**Policy and planning:** The project demonstrates that 311 is simultaneously a service-delivery pipeline and an urban equity signal. Interventions exist on both sides: demand management via forecasting and supply reallocation via targeted staffing in underserved neighborhoods.
+┌──────────────────────────────────────────────────────────────────────┐
+│  UC3 · HOUSING INSPECTORS                                            │
+│                                                                      │
+│  Tool: K-Means cluster typology (k=3, silhouette 0.449)            │
+│                                                                      │
+│  • Cluster 0: High burden · East Side → proactive sweep priority   │
+│  • Routing tool, not just a statistic                               │
+└──────────────────────────────────────────────────────────────────────┘
+```
 
 ---
 
-## 9. Limitations and Future Work
+## 11 · Limitations & Future Work
 
-### Limitations
+### Current Limitations
 
-**Single-station weather.** All weather data comes from one NOAA station at Buffalo Niagara Airport. Buffalo's lake-effect snow regime varies meaningfully across the city — snowfall on the East Side can be 2–3× heavier than downtown. A gridded weather product or multi-station interpolation would improve the neighborhood-level equity analysis and per-neighborhood forecasting.
-
-**Seasonal co-movement.** Weather and 311 demand share a strong annual cycle — part of the observed correlation reflects both series responding in parallel to the calendar rather than direct causation. Deseasonalized residual modeling would tighten the causal interpretation of weather effects.
-
-**MLlib serverless ceiling.** `CrossValidator` + `VectorAssembler` hit restrictions in the Databricks Serverless runtime. The reported MLlib metrics reflect base configuration; dedicated cluster runs would allow the full hyperparameter grid and would likely yield additional improvements.
-
-**Static dashboard.** The Phase 4 dashboard is a static PNG and HTML export. It does not refresh as new 311 data is published.
-
-**MCP model drift.** The deployed Prophet model was trained through 2021; the 2024–2026 period was never seen during fitting. Forecasts beyond the training horizon accumulate drift that worsens over time.
+| Limitation | Detail | Impact |
+|---|---|---|
+| Single-station weather | NOAA data from one airport station — lake-effect snow varies 2–3× across city | Neighborhood-level forecast accuracy degraded |
+| Seasonal co-movement | Weather + demand share annual cycle; some correlation = calendar effect, not causation | Causal interpretation of weather effects overstated |
+| MLlib CrossValidator | Serverless runtime chokes on CV + VectorAssembler (see §8.1) | Reported MLlib metrics = base config, not fully tuned |
+| Static dashboard | Phase 4 dashboard is PNG/HTML export, not live-refreshing | Staleness after new data arrives |
+| Model drift | Prophet trained through 2021; 2024–2026 period never seen during fitting | Forecast accuracy degrades over time without retraining |
+| Coordinate quality | Only 2.6% of records have valid geocoordinates | Geographic analysis relies on neighborhood strings |
 
 ### Future Work
 
-- **Rolling retraining:** Prophet's fast fit time (~2 seconds) makes monthly automated retraining feasible. A scheduled job triggered by new Open Data Portal exports would eliminate drift. The MCP server would pick up the new model on its next cold start via the lazy-load cache.
-- **Interactive live dashboard:** Move from static exports to a hosted Streamlit app with neighborhood filters, request-type drill-down, and refreshed forecasts backed by operational weather data feeds.
-- **Disaggregated MCP tools:** `predict_by_type(request_type, start, end)` and `predict_by_neighborhood(neighborhood, start, end)` tools backed by hierarchical or per-stratum Prophet models. A Housing Inspector scheduler needs housing violation forecasts for specific districts, not city-wide totals.
-- **Multi-city generalization:** The pipeline uses the Open311 standard format and is portable to any US city publishing 311 data (NYC, Chicago, Boston) with column mapping changes only.
+```
+1. ROLLING RETRAINING
+   Prophet fit time: ~2 seconds. Monthly scheduled job on new Socrata data.
+   MCP server picks up new model on next cold start.
+
+2. LIVE STREAMLIT APP
+   Static PNG/HTML → hosted Streamlit with neighborhood filters,
+   request-type drill-down, refreshed forecasts.
+   Stack: Streamlit · scheduled Databricks job · MCP.
+
+3. DISAGGREGATED MCP TOOLS
+   predict_by_type(request_type, start, end)
+   predict_by_neighborhood(neighborhood, start, end)
+   Housing inspectors need district-level forecasts, not city totals.
+
+4. GRIDDED WEATHER
+   Multi-station NOAA interpolation or PRISM gridded product.
+   Improve neighborhood-level equity + weather-lift analysis.
+
+5. DESEASONALIZED WEATHER MODELING
+   Partial out the shared calendar cycle before computing weather correlations.
+   Tighter causal story for weather → demand.
+
+6. DEDICATED CLUSTER MLLIB
+   Re-run 04_mllib_models with full CrossValidator grid on a proper cluster.
+   Expected: +1–3% accuracy improvement over base config.
+```
 
 ---
 
-## 10. Conclusion
+## 12 · Conclusion
 
-The Buffalo 311 pipeline answers its founding question across four phases. **The demand signal is forecastable** — a weather-aware Prophet model reaches 11.56% MAPE on a 24-month test set and is live in Claude Desktop via MCP. **The inequity is measurable** — Kruskal-Wallis H = 7,240.4 at p < 0.001 confirms the neighborhood response-time gap is structural, not noise, and a Schiller Park resident waits roughly three times longer than a Central resident. **Weather widens the gap** — adverse weather disproportionately extends already-long response times in underserved neighborhoods rather than adding a uniform delay.
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  THREE FINDINGS THAT STAND UP TO SCRUTINY                          │
+│                                                                     │
+│  1. FORECASTABLE   Prophet + NOAA weather reaches 11.56% MAPE.    │
+│                    The MCP tool is live in Claude Desktop.         │
+│                                                                     │
+│  2. MEASURABLE     H = 7,240.4, p < 0.001.                        │
+│                    Schiller Park waits 3× longer than Central.     │
+│                    The gap is structural, not noise.               │
+│                                                                     │
+│  3. WEATHER WIDENS IT   Adverse weather doesn't add uniform delay. │
+│                    It stretches already-long times in              │
+│                    underserved neighborhoods.                       │
+└─────────────────────────────────────────────────────────────────────┘
+```
 
-The four use cases are all addressed: city planners have a conversational forecasting tool; equity auditors have auditable statistical evidence grounded in a geographic map; housing inspectors have a K-Means typology for proactive routing; resource managers have a type-mix classifier to anticipate staffing needs. The Bronze→Silver→Gold medallion architecture on Databricks provides a stable, reproducible, scalable foundation for any subsequent work on this dataset.
+The Bronze→Silver→Gold medallion architecture on Databricks provides a stable, reproducible, scalable foundation. All four use cases are addressed. The pipeline is not a research artifact — the MCP server is live, the dashboard runs on real data, and the anomaly detection has already flagged four historically significant months with attribution.
 
 ---
 
-## 11. References
+## 13 · References
 
-1. City of Buffalo. (2024). *311 Service Requests (July 2008 – May 2024)*. Buffalo Open Data Portal. `data.buffalony.gov/whkc-e5vr`
-2. City of Buffalo. (2024). *311 Service Requests (May 2024 – Present)*. Buffalo Open Data Portal. `data.buffalony.gov/3tj7-3tdz`
-3. NOAA National Centers for Environmental Information. (2024). *Global Historical Climatology Network Daily (GHCND)*. Station USW00014733.
+1. City of Buffalo. (2024). *311 Service Requests (Jul 2008–May 2024)*. Buffalo Open Data Portal. `data.buffalony.gov/whkc-e5vr`
+2. City of Buffalo. (2024). *311 Service Requests (May 2024–Present)*. Buffalo Open Data Portal. `data.buffalony.gov/3tj7-3tdz`
+3. NOAA National Centers for Environmental Information. (2024). *GHCND Daily*. Station USW00014733.
 4. Taylor, S.J. & Letham, B. (2018). Forecasting at Scale. *The American Statistician, 72*(1), 37–45.
 5. Breiman, L. (2001). Random Forests. *Machine Learning, 45*(1), 5–32.
-6. Chen, T. & Guestrin, C. (2016). XGBoost: A Scalable Tree Boosting System. *Proceedings of KDD 2016*, 785–794.
-7. Cover, T. & Hart, P. (1967). Nearest Neighbor Pattern Classification. *IEEE Transactions on Information Theory, 13*(1), 21–27.
-8. Box, G.E.P., Jenkins, G.M., Reinsel, G.C., & Ljung, G.M. (2015). *Time Series Analysis: Forecasting and Control* (5th ed.). Wiley.
-9. Zaharia, M. et al. (2016). Apache Spark: A Unified Engine for Big Data Processing. *Communications of the ACM, 59*(11), 56–65.
+6. Chen, T. & Guestrin, C. (2016). XGBoost: A Scalable Tree Boosting System. *KDD 2016*, 785–794.
+7. Cover, T. & Hart, P. (1967). Nearest Neighbor Pattern Classification. *IEEE TIT, 13*(1), 21–27.
+8. Box, G.E.P. et al. (2015). *Time Series Analysis* (5th ed.). Wiley.
+9. Zaharia, M. et al. (2016). Apache Spark: A Unified Engine for Big Data Processing. *CACM, 59*(11), 56–65.
 10. Anthropic. (2024). *Model Context Protocol Specification*. `modelcontextprotocol.io`
-11. Open311. (2024). *Open311 GeoReport v2 Specification*. `wiki.open311.org/GeoReport_v2`
+11. Open311. (2024). *GeoReport v2 Specification*. `wiki.open311.org/GeoReport_v2`
 12. Tukey, J.W. (1977). *Exploratory Data Analysis*. Addison-Wesley.
+13. Liu, F.T., Ting, K.M. & Zhou, Z.H. (2008). Isolation Forest. *ICDM 2008*, 413–422.

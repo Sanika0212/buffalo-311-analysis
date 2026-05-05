@@ -71,7 +71,7 @@ def get_model() -> dict[str, Any]:
 
 # ── Tools ─────────────────────────────────────────────────────────────────────
 
-@mcp.tool()
+@mcp.tool(structured_output=False)
 def predict(start_date: str, end_date: str) -> str:
     """
     Forecast monthly Buffalo 311 request volume for a given date range.
@@ -170,7 +170,7 @@ def predict(start_date: str, end_date: str) -> str:
     return json.dumps(response, indent=2)
 
 
-@mcp.tool()
+@mcp.tool(structured_output=False)
 def model_info() -> str:
     """
     Return information about the deployed forecasting model.

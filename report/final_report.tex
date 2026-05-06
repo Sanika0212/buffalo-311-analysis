@@ -16,7 +16,7 @@
 \usepackage{subcaption}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
-\usepackage{parskip}
+\usepackage[skip=4pt, indent=0pt]{parskip}
 \usepackage{listings}
 \usepackage{mdframed}
 \usepackage{tikz}
@@ -31,6 +31,15 @@
 \usepackage{colortbl}
 \setlength{\headheight}{24pt}
 \addtolength{\topmargin}{-12pt}
+
+% ── Float / caption spacing ───────────────────────────────────────────────────
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 4pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 4pt}
 
 % ── Colors ────────────────────────────────────────────────────────────────────
 \definecolor{ubblue}{RGB}{0,47,108}
@@ -257,7 +266,7 @@ Buffalo's 311 system is the city's primary non-emergency communication channel -
 \section{Data Sources}
 % ─────────────────────────────────────────────────────────────────────────────
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Primary data sources}
 \begin{tabularx}{\textwidth}{l l l X}
@@ -279,7 +288,7 @@ NOAA GHCND Weather                & 6{,}494 rows  & 2008 -- present     & Statio
 
 \subsection{Cleaning Pipeline (17 Operations)}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{17-step cleaning pipeline (\texttt{src/data\_cleaning.py})}
 \begin{tabularx}{\textwidth}{c l X r}
@@ -317,19 +326,19 @@ Audit trail: \texttt{data/processed/cleaning\_quality\_report.json}
 
 Fifteen figures were produced across four analysis modules. Key findings:
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../outputs/eda_temporal_trends.png}
 \caption{Annual 311 volume: growth from $\sim$60{,}000 (2009) to 99{,}548 (2022). Steady climb 2009--2018, sharp acceleration 2018--2022.}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../outputs/eda_request_types.png}
 \caption{Top 15 request types. Housing Violations dominate (14.8\%), contrary to expectations. Top 10 types account for 53\% of all requests.}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{0.48\textwidth}
   \includegraphics[width=\textwidth]{../outputs/eda_response_time.png}
@@ -342,7 +351,7 @@ Fifteen figures were produced across four analysis modules. Key findings:
 \end{subfigure}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../outputs/eda_time_series_decomposition.png}
 \caption{Time-series decomposition: trend, seasonal ($\pm$3{,}250 requests/month amplitude), and residual components.}
@@ -350,7 +359,7 @@ Fifteen figures were produced across four analysis modules. Key findings:
 
 \subsubsection{Response Time by Request Type}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../outputs/eda_response_time_by_type.png}
 \caption{Median response time by type. Housing Violations: 42.8 days. Garbage Missed Pick Up: 1.2 days. Reflects inherent complexity, not just prioritization.}
@@ -358,7 +367,7 @@ Fifteen figures were produced across four analysis modules. Key findings:
 
 \subsection{Equity Evidence}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{0.48\textwidth}
   \includegraphics[width=\textwidth]{../outputs/eda_neighborhood_map.png}
@@ -371,7 +380,7 @@ Fifteen figures were produced across four analysis modules. Key findings:
 \end{subfigure}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{0.48\textwidth}
   \includegraphics[width=\textwidth]{../outputs/kruskal_wallis_neighborhood.png}
@@ -388,7 +397,7 @@ Fifteen figures were produced across four analysis modules. Key findings:
 \textbf{Equity finding:} Schiller Park 144.7 h vs.\ Central 58.6 h --- a \textbf{2.5$\times$ gap}. A Schiller Park resident waits \textbf{six days} for a resolution a Central resident receives in \textbf{two and a half}. Both statistical tests reject the null at $p < 0.001$ --- the gap is structural, not noise.
 \end{keybox}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Neighborhood response time extremes}
 \begin{tabular}{lrlr}
@@ -405,7 +414,7 @@ Riverside         & 141.7 & Elmwood Village& 96.2\\
 
 \subsection{Dead Ends}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Approaches that failed and lessons learned}
 \begin{tabularx}{\textwidth}{l X X}
@@ -432,13 +441,13 @@ ZIP-code spatial analysis & ZIPs cross neighborhoods with different socioeconomi
 
 \subsection{Classification Models}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../outputs/classification_model_comparison.png}
 \caption{Head-to-head model comparison across accuracy, F1, precision, recall, and runtime.}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Classification model performance (chronological 80/20 split)}
 \begin{tabular}{lcccccc}
@@ -454,7 +463,7 @@ KNN Baseline         & 53.51\%          & 0.537          & 0.534 & 0.549 & 7.2  
 
 \subsubsection{XGBoost --- Best Classifier}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{0.48\textwidth}
   \includegraphics[width=\textwidth]{../outputs/xgboost_results.png}
@@ -471,7 +480,7 @@ KNN Baseline         & 53.51\%          & 0.537          & 0.534 & 0.549 & 7.2  
 
 \subsection{Time-Series Forecasting}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{0.48\textwidth}
   \includegraphics[width=\textwidth]{../outputs/prophet_forecast.png}
@@ -484,13 +493,13 @@ KNN Baseline         & 53.51\%          & 0.537          & 0.534 & 0.549 & 7.2  
 \end{subfigure}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../outputs/prophet_components.png}
 \caption{Prophet components: trend, yearly seasonality, US holiday effects.}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Forecasting model comparison (test: 2022--2023 hold-out)}
 \begin{tabular}{lccc}
@@ -507,7 +516,7 @@ Prophet + NOAA weather   & 980     & 3{,}045$^*$ & \textbf{11.56\%}\\
 
 \subsection{Weather-Aware Forecasting}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{0.58\textwidth}
   \includegraphics[width=\textwidth]{../report/fig_forecast_holdout.png}
@@ -531,7 +540,7 @@ Prophet + NOAA weather   & 980     & 3{,}045$^*$ & \textbf{11.56\%}\\
 
 \subsection{K-Means Clustering}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \begin{subfigure}[b]{0.48\textwidth}
   \includegraphics[width=\textwidth]{../outputs/kmeans_elbow.png}
@@ -544,7 +553,7 @@ Prophet + NOAA weather   & 980     & 3{,}045$^*$ & \textbf{11.56\%}\\
 \end{subfigure}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{K-Means cluster profiles (stakeholder routing typology)}
 \begin{tabularx}{\textwidth}{c l l X}
@@ -564,7 +573,7 @@ Prophet + NOAA weather   & 980     & 3{,}045$^*$ & \textbf{11.56\%}\\
 
 \subsection{Medallion Architecture}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Medallion architecture: notebooks, owners, and Delta output tables}
 \begin{tabularx}{\textwidth}{l l l X}
@@ -603,7 +612,7 @@ cv = CrossValidator(
 
 \subsection{Phase 2 vs Phase 3 --- Cross-Framework Parity}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{scikit-learn (Phase 2) vs.\ Spark MLlib (Phase 3)}
 \begin{tabular}{llccc}
@@ -622,7 +631,7 @@ Linear Regression       & $R^2$      & ---  & 0.68          & ---\\
 
 \subsection{Weather Integration}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../report/fig_time_series.png}
 \caption{Monthly 311 volume 2008--2024. Strong seasonality and rising long-term trend provided the motivation for weather-aware forecasting.}
@@ -632,13 +641,13 @@ NOAA GHCND data for station USW00014733 (Buffalo Niagara Airport): 6{,}494 daily
 
 \subsection{Anomaly Detection}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../report/fig_anomaly.png}
 \caption{Anomaly detection: actual vs.\ Prophet-fitted volume (top); residual $z$-scores (bottom). Red = consensus months flagged by both Prophet residuals \emph{and} Isolation Forest.}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Consensus anomaly months (Prophet residuals AND Isolation Forest)}
 \begin{tabular}{lrrrcl}
@@ -659,7 +668,7 @@ NOAA GHCND data for station USW00014733 (Buffalo Niagara Airport): 6{,}494 daily
 
 \subsection{Databricks Dashboard}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../report/fig_phase4_dashboard.png}
 \caption{Phase 4 final dashboard combining neighborhood equity, demand forecasting, weather signal strength, and stakeholder-facing outcome metrics. Interactive version: \texttt{slides/phase4\_rohan\_dashboard.html}.}
@@ -680,7 +689,7 @@ The Databricks dashboard (\texttt{notebooks/databricks/08\_dashboard.py}) runs n
 
 \subsection{MCP Server --- \textcolor{successgreen}{\textbf{Live in Claude Desktop}}}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../report/fig_forecast_12mo.png}
 \caption{12-month forward forecast (2025) with 80\% confidence interval, using climatology-based weather projections. Served via MCP \texttt{predict()} tool.}
@@ -719,7 +728,7 @@ def model_info() -> str:
 }
 \end{lstlisting}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{MCP vs.\ REST API: why conversational deployment}
 \begin{tabular}{ll}
@@ -833,7 +842,7 @@ def predict(start_date: str, end_date: str) -> str: ...
 
 \subsection{Final KPI Table}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Final project KPIs from \texttt{outputs/phase4\_final\_metrics.csv}}
 \begin{tabularx}{\textwidth}{l l X l}
@@ -856,7 +865,7 @@ MCP status             & \textcolor{successgreen}{\textbf{Live}} & FastMCP + Pro
 
 \subsection{ML Progression Across Phases}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Machine learning model progression: Phase 2 (sklearn) $\to$ Phase 3 (MLlib)}
 \begin{tabular}{llllc}
@@ -875,7 +884,7 @@ Linear Regression  & MLlib (Ph3)   & Response time (hours)      & RMSE     & \te
 
 \subsection{Artifact Registry}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Complete pipeline artifact registry}
 \begin{tabularx}{\textwidth}{l l l l}
@@ -910,7 +919,7 @@ Linear Regression  & MLlib (Ph3)   & Response time (hours)      & RMSE     & \te
 \section{Stakeholder Impact}
 % ─────────────────────────────────────────────────────────────────────────────
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Stakeholder impact by use case}
 \begin{tabularx}{\textwidth}{l l X}
@@ -930,7 +939,7 @@ UC3 & Housing Inspectors & K-Means cluster typology ($k=3$, silhouette 0.449). C
 
 \subsection{Current Limitations}
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \caption{Limitations with impact assessment}
 \begin{tabularx}{\textwidth}{l X l}

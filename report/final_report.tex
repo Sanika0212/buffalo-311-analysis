@@ -120,7 +120,9 @@
   linewidth=2pt,
   leftline=true, rightline=false, topline=false, bottomline=false,
   innerleftmargin=10pt, innerrightmargin=10pt,
-  innertopmargin=6pt, innerbottommargin=6pt,
+  innertopmargin=5pt, innerbottommargin=5pt,
+  skipabove=4pt, skipbelow=4pt,
+  nobreak=false,
 ]{keybox}
 
 \newmdenv[
@@ -129,7 +131,9 @@
   linewidth=2pt,
   leftline=true, rightline=false, topline=false, bottomline=false,
   innerleftmargin=10pt, innerrightmargin=10pt,
-  innertopmargin=6pt, innerbottommargin=6pt,
+  innertopmargin=5pt, innerbottommargin=5pt,
+  skipabove=4pt, skipbelow=4pt,
+  nobreak=false,
 ]{issuebox}
 
 \newmdenv[
@@ -138,7 +142,9 @@
   linewidth=2pt,
   leftline=true, rightline=false, topline=false, bottomline=false,
   innerleftmargin=10pt, innerrightmargin=10pt,
-  innertopmargin=6pt, innerbottommargin=6pt,
+  innertopmargin=5pt, innerbottommargin=5pt,
+  skipabove=4pt, skipbelow=4pt,
+  nobreak=false,
 ]{successbox}
 
 \newmdenv[
@@ -147,7 +153,9 @@
   linewidth=2pt,
   leftline=true, rightline=false, topline=false, bottomline=false,
   innerleftmargin=10pt, innerrightmargin=10pt,
-  innertopmargin=6pt, innerbottommargin=6pt,
+  innertopmargin=5pt, innerbottommargin=5pt,
+  skipabove=4pt, skipbelow=4pt,
+  nobreak=false,
 ]{warnbox}
 
 % ── Helpers ───────────────────────────────────────────────────────────────────
@@ -770,11 +778,7 @@ This section documents every significant issue encountered, with root cause and 
 \begin{issuebox}
 \textbf{Problem:} Buffalo 311 stores timestamps as \texttt{"07/15/2022 02:30:00 PM"}. The default \texttt{to\_timestamp()} produced nulls for $\sim$30\% of rows because the format string required exact alignment.
 
-\textbf{Fix:}
-\begin{lstlisting}[style=python]
-F.expr("try_to_timestamp(`Open Date`, 'MM/dd/yyyy hh:mm:ss a')")
-\end{lstlisting}
-with \texttt{coalesce} over 6 format variants for graceful fallback on malformed records.
+\textbf{Fix:} \texttt{F.expr("try\_to\_timestamp(`Open Date', `MM/dd/yyyy hh:mm:ss a')")} with \texttt{coalesce} over 6 format variants for graceful fallback on malformed records.
 
 \textbf{Lesson:} Always use \texttt{try\_} variants in Databricks. Hard failures on timestamp parsing silently propagate null rows downstream with no error.
 \end{issuebox}
@@ -802,16 +806,9 @@ with \texttt{coalesce} over 6 format variants for graceful fallback on malformed
 \subsection{FastMCP 1.23 API Break}
 
 \begin{issuebox}
-\textbf{Problem:} MCP SDK v1.23 changed default behavior. Tools returning plain \texttt{str} now require \texttt{structured\_output=False}, otherwise Pydantic raises:
-\begin{lstlisting}[style=bash]
-PydanticUserError: non-annotated attribute result = <class 'str'>
-\end{lstlisting}
+\textbf{Problem:} MCP SDK v1.23 changed default behavior. Tools returning plain \texttt{str} now require \texttt{structured\_output=False}, otherwise Pydantic raises \texttt{PydanticUserError: non-annotated attribute result = <class `str'>}.
 
-\textbf{Fix:}
-\begin{lstlisting}[style=python]
-@mcp.tool(structured_output=False)
-def predict(start_date: str, end_date: str) -> str: ...
-\end{lstlisting}
+\textbf{Fix:} Decorate both tool functions with \texttt{@mcp.tool(structured\_output=False)}.
 
 \textbf{Lesson:} The MCP SDK is fast-moving. Pin the version in \texttt{requirements.txt} and test server startup after any \texttt{mcp} package upgrade.
 \end{issuebox}

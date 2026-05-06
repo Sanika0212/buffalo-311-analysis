@@ -981,6 +981,65 @@ Coordinate quality    & Only 2.6\% of records have valid geocoordinates & Geogra
 The Bronze$\to$Silver$\to$Gold medallion architecture on Databricks provides a stable, reproducible, scalable foundation. All four use cases are fully addressed. The pipeline is not a research artefact --- the MCP server is live, the Databricks dashboard runs on real data, and the anomaly detection has flagged four historically significant months with driver attribution.
 
 % ─────────────────────────────────────────────────────────────────────────────
+\section{Team Contributions}
+% ─────────────────────────────────────────────────────────────────────────────
+
+\begin{table}[htbp]
+\centering
+\caption{Overall project contribution across all four phases.}
+\small
+\begin{tabularx}{\textwidth}{l X r}
+\toprule
+\textbf{Member} & \textbf{Contributions} & \textbf{\%} \\
+\midrule
+Vaishak G Kumar &
+  Data pipeline architecture, bronze layer ingest, SARIMA \& Prophet forecasting models,
+  MCP server design \& deployment, repository infrastructure, final report integration &
+  30\% \\[0.4em]
+Sanika Najan &
+  Silver layer (cleaning, timestamp parsing, dedup), gold layer aggregates \& feature tables,
+  classification models (RF, XGBoost, KNN), Phase 4 asset management &
+  30\% \\[0.4em]
+Hariharaa Sudan S &
+  Spark MLlib pipeline re-implementation, cross-phase ML comparison tables,
+  statistical testing (Kruskal-Wallis, Chi-Square), presentation script &
+  30\% \\[0.4em]
+Rohan Marar &
+  NOAA weather data integration, combined Prophet+weather model, anomaly detection,
+  Databricks dashboard, results write-up \& talk track &
+  10\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Notebook ownership by phase.}
+\small
+\begin{tabularx}{\textwidth}{l l X l}
+\toprule
+\textbf{Phase} & \textbf{Notebook} & \textbf{Task} & \textbf{Owner} \\
+\midrule
+P1 & \texttt{data\_cleaning.py} & 17-step cleaning pipeline & Sanika \\
+P1 & \texttt{eda\_*.py} & Exploratory analysis (15 figures) & Sanika, Vaishak \\
+P2 & \texttt{train\_prophet.py} & Forecasting (Prophet, SARIMA) & Vaishak \\
+P2 & \texttt{train\_xgboost.py} & Classification (XGBoost, RF, KNN) & Sanika \\
+P2 & \texttt{kmeans\_clustering.py} & K-Means geographic clustering & Hariharaa \\
+P2 & \texttt{statistical\_tests.py} & Kruskal-Wallis + Chi-Square & Hariharaa, Rohan \\
+P3 & \texttt{01\_bronze\_layer.ipynb} & Raw ingest to Delta & Vaishak \\
+P3 & \texttt{02\_silver\_layer.ipynb} & Cleaning + schema enforcement & Sanika \\
+P3 & \texttt{03\_gold\_layer.ipynb} & Business aggregates, feature tables & Sanika \\
+P3 & \texttt{04\_mllib\_models.ipynb} & Spark MLlib pipeline & Hariharaa \\
+P3 & \texttt{05\_additional\_data.ipynb} & NOAA weather join & Rohan \\
+P3 & \texttt{06\_forecasting.ipynb} & Weather-augmented Prophet & Rohan \\
+P3 & \texttt{07\_anomaly\_detection.ipynb} & Isolation Forest + residuals & Rohan \\
+P4 & \texttt{08\_dashboard.py} & Databricks native dashboard & Rohan \\
+P4 & \texttt{src/mcp/server.py} & MCP server deployment & Vaishak \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ─────────────────────────────────────────────────────────────────────────────
 \section{References}
 % ─────────────────────────────────────────────────────────────────────────────
 

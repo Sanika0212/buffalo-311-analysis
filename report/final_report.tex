@@ -959,7 +959,7 @@ Coordinate quality    & Only 2.6\% of records have valid geocoordinates & Geogra
 \begin{enumerate}
   \item \textbf{Rolling retraining:} Prophet fit time $\approx$2 seconds. Monthly scheduled Databricks job on new Socrata data. MCP server picks up the new model on next cold start.
   \item \textbf{Live Streamlit app:} Static PNG/HTML $\to$ hosted Streamlit with neighbourhood filters, request-type drill-down, and refreshed forecasts.
-  \item \textbf{Disaggregated MCP tools:} \texttt{predict\_by\_type(request\_type, start, end)} and \texttt{predict\_by\_neighbourhood(neighbourhood, start, end)} backed by hierarchical Prophet models.
+  \item \textbf{Disaggregated MCP tools:} \texttt{predict\_by\_type} and \texttt{predict\_by\_neighbourhood} tools backed by hierarchical Prophet models, accepting \texttt{(type/neighbourhood, start, end)} arguments.
   \item \textbf{Gridded weather:} Multi-station NOAA interpolation or PRISM gridded product for neighbourhood-level weather signals.
   \item \textbf{Deseasonalized weather modelling:} Partial out the shared calendar cycle before computing weather correlations for a tighter causal story.
   \item \textbf{Dedicated cluster MLlib:} Re-run \texttt{04\_mllib\_models} with full CrossValidator grid; expected +1--3\% accuracy improvement.

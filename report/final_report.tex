@@ -68,7 +68,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \lhead{\textcolor{ubblue}{\textbf{Buffalo 311 Analysis}}}
-\rhead{\textcolor{ubblue}{EAS 587 · Final Report · Spring 2026}}
+\rhead{\textcolor{ubblue}{EAS 587 -- Final Report -- Spring 2026}}
 \rfoot{\textcolor{gray}{Page \thepage}}
 \renewcommand{\headrulewidth}{1.5pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{ubblue}\leaders\hrule height \headrulewidth\hfill}}
@@ -176,7 +176,7 @@
 
 \textcolor{ubblue}{\rule{\linewidth}{3pt}}\\[0.4cm]
 {\Large\textbf{EAS 587: Data-Intensive Computing}}\\[0.2cm]
-{\large Spring 2026 · University at Buffalo · SEAS}\\[0.4cm]
+{\large Spring 2026 -- University at Buffalo -- SEAS}\\[0.4cm]
 \textcolor{ubblue}{\rule{\linewidth}{1pt}}\\[1.5cm]
 
 {\fontsize{28}{34}\selectfont\textbf{Buffalo 311}}\\[0.3cm]
@@ -282,14 +282,14 @@ Buffalo's 311 system is the city's primary non-emergency communication channel -
 \toprule
 \textbf{Dataset} & \textbf{Records} & \textbf{Period} & \textbf{Source}\\
 \midrule
-311 Service Requests (historical) & 1{,}255{,}000 & Jul 2008 -- May 2024 & \texttt{data.buffalony.gov · whkc-e5vr}\\
-311 Service Requests (current)    & 29{,}000      & May 2024 -- present & \texttt{data.buffalony.gov · 3tj7-3tdz}\\
-NOAA GHCND Weather                & 6{,}494 rows  & 2008 -- present     & Station USW00014733 · BUF Airport\\
+311 Service Requests (historical) & 1{,}255{,}000 & Jul 2008 -- May 2024 & \texttt{data.buffalony.gov -- whkc-e5vr}\\
+311 Service Requests (current)    & 29{,}000      & May 2024 -- present & \texttt{data.buffalony.gov -- 3tj7-3tdz}\\
+NOAA GHCND Weather                & 6{,}494 rows  & 2008 -- present     & Station USW00014733 -- BUF Airport\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\noindent Combined raw dataset: \textbf{1{,}284{,}936 rows $\cdot$ 34 columns $\cdot$ $\sim$350 MB}. Both 311 datasets were merged via \texttt{src/data\_collection.py}; the raw CSV is not committed to the repository (too large).
+\noindent Combined raw dataset: \textbf{1{,}284{,}936 rows -- 34 columns -- $\sim$350 MB}. Both 311 datasets were merged via \texttt{src/data\_collection.py}; the raw CSV is not committed to the repository (too large).
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Phase 1 --- Data Cleaning and Exploratory Analysis}
@@ -443,8 +443,8 @@ ZIP-code spatial analysis & ZIPs cross neighborhoods with different socioeconomi
 % ─────────────────────────────────────────────────────────────────────────────
 
 \begin{keybox}
-\textbf{Chronological train/test split:} Train 2023-09-28 $\to$ 2024-03-25 (32{,}692 rows) · Test 2024-03-25 $\to$ 2024-05-10 (8{,}174 rows)\\
-\textbf{Target:} Response-time bucket derived from train-set tertiles: Fast ($\le$40.4 h) · Medium ($\le$165.2 h) · Slow ($>$165.2 h)\\
+\textbf{Chronological train/test split:} Train 2023-09-28 $\to$ 2024-03-25 (32{,}692 rows) -- Test 2024-03-25 $\to$ 2024-05-10 (8{,}174 rows)\\
+\textbf{Target:} Response-time bucket derived from train-set tertiles: Fast ($\le$40.4 h) -- Medium ($\le$165.2 h) -- Slow ($>$165.2 h)\\
 \textbf{Tuning:} \texttt{RandomizedSearchCV} with \texttt{TimeSeriesSplit(n\_splits=3)}
 \end{keybox}
 
@@ -569,9 +569,9 @@ Prophet + NOAA weather   & 980     & 3{,}045$^*$ & \textbf{11.56\%}\\
 \toprule
 \textbf{Cluster} & \textbf{Profile} & \textbf{Avg Median RT} & \textbf{Example Neighborhoods}\\
 \midrule
-0 & High-volume · Slow response (East Side) & $\sim$138 h & Schiller Park, Masten Park, Lovejoy\\
-1 & Moderate volume · Average response       & $\sim$112 h & Broadway-Fillmore, Kensington-Bailey\\
-2 & Low volume · Fast response (commercial)  & $\sim$74 h  & Central, Elmwood-Bidwell, Allentown\\
+0 & High-volume -- Slow response (East Side) & $\sim$138 h & Schiller Park, Masten Park, Lovejoy\\
+1 & Moderate volume -- Average response       & $\sim$112 h & Broadway-Fillmore, Kensington-Bailey\\
+2 & Low volume -- Fast response (commercial)  & $\sim$74 h  & Central, Elmwood-Bidwell, Allentown\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -855,7 +855,7 @@ Median response time   & 116.8 h             & P90 = 643.1 h                    
 Equity gap             & $\sim$3$\times$     & Schiller 144.7 h vs.\ Central 58.6 h            & UC2\\
 Statistical evidence   & $H = 7{,}240.4$     & Kruskal-Wallis + Chi-Square, both $p < 0.001$   & UC2\\
 K-Means clusters       & 3 (sil. 0.449)      & Service-burden typology for routing             & UC3\\
-Anomaly months         & 4 consensus         & 2 weather-driven · 2 non-weather                & All\\
+Anomaly months         & 4 consensus         & 2 weather-driven -- 2 non-weather                & All\\
 MCP status             & \textcolor{successgreen}{\textbf{Live}} & FastMCP + Prophet + Claude Desktop  & UC4\\
 \bottomrule
 \end{tabularx}
@@ -924,7 +924,7 @@ Linear Regression  & MLlib (Ph3)   & Response time (hours)      & RMSE     & \te
 \toprule
 \textbf{Use Case} & \textbf{Audience} & \textbf{What They Get}\\
 \midrule
-UC1 + UC4 & City Planners · Resource Managers & Weather-aware Prophet forecast via MCP (\textcolor{successgreen}{\textbf{live}}); XGBoost type-mix classifier. Pre-position crews before snowfall; allocate the right crews, not just more.\\[4pt]
+UC1 + UC4 & City Planners -- Resource Managers & Weather-aware Prophet forecast via MCP (\textcolor{successgreen}{\textbf{live}}); XGBoost type-mix classifier. Pre-position crews before snowfall; allocate the right crews, not just more.\\[4pt]
 UC2 & Equity Auditors & Kruskal-Wallis $H=7{,}240$ ($p<0.001$), neighborhood map, winter-widens-gap finding. Evidence is auditable and map-presentable in policy meetings.\\[4pt]
 UC3 & Housing Inspectors & K-Means cluster typology ($k=3$, silhouette 0.449). Cluster 0 (East Side) = proactive sweep priority. Routing tool, not just a statistic.\\
 \bottomrule

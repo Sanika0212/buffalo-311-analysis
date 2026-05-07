@@ -4,10 +4,11 @@ data/raw/*.xlsx
 data/raw/*.json
 data/processed/*.csv
 
-# PDFs — ignore bulk data PDFs, keep report and assignment PDFs tracked explicitly
+# PDFs — ignore bulk data PDFs, keep report and docs PDFs tracked explicitly
 *.pdf
 !report/final_report.pdf
-!report/phase1_report.pdf
+!docs/*.pdf
+!docs/archive/*.pdf
 
 # LaTeX build artifacts
 *.aux

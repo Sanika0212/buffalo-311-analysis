@@ -13,6 +13,11 @@ GitHub Repository (Private)
 ================================================================================
 https://github.com/Gustav-Proxi/buffalo-311-analysis
 
+GitHub Codespace (one-click environment):
+  Open repo → green "Code" button → Codespaces → "Create codespace on main"
+  Installs Python 3.11 + all dependencies automatically via .devcontainer/
+  Ports forwarded: 8501 (Streamlit dashboard), 8000 (MCP server)
+
 ================================================================================
 Notebook Run Order
 ================================================================================

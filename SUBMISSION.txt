@@ -36,6 +36,8 @@ Final Report
 ================================================================================
   PDF  : report/final_report.pdf   (24 pages)
   DOCX : report/final_report.docx
+  Google Doc (shared, Commenter access):
+  https://docs.google.com/document/d/1kJ4WIt-D10lyBKFLtrqEso1NfOGt3bZZlm8qHbehaQQ/edit?usp=sharing
 
 ================================================================================
 Task Division

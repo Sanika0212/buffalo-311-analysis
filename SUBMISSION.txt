@@ -1,48 +1,66 @@
-EAS 587 - Phase 3 Submission
+EAS 587 - Final Submission (Phase 4)
 Buffalo 311 Urban Service Delivery Efficiency and Equity Analysis
+Spring 2026
 
 Team Members:
-- Vaishak G Kumar
-- Sanika Najan
-- Hariharaa Sudan S
-- Rohan Marar
+- Vaishak G Kumar       (30%)
+- Sanika Najan          (30%)
+- Hariharaa Sudan S     (30%)
+- Rohan Marar           (10%)
 
 ================================================================================
 GitHub Repository (Private)
 ================================================================================
 https://github.com/Gustav-Proxi/buffalo-311-analysis
 
-Notebook run order:
-  1. notebooks/databricks/01_bronze_layer.ipynb       (Vaishak)
-  2. notebooks/databricks/02_silver_layer.ipynb       (Sanika)
-  3. notebooks/databricks/03_gold_layer.ipynb         (Sanika)
-  4. notebooks/databricks/04_mllib_models.ipynb       (Hariharaa)
-  5. notebooks/databricks/05_additional_data_v2.ipynb (Rohan)
-  6. notebooks/databricks/06_forecasting_weather_regressors.ipynb (Rohan)
-  7. notebooks/databricks/07_anomaly_detection.ipynb  (Rohan)
+================================================================================
+Notebook Run Order
+================================================================================
+  1. notebooks/databricks/01_bronze_layer.ipynb                        (Vaishak)
+  2. notebooks/databricks/02_silver_layer.ipynb                        (Sanika)
+  3. notebooks/databricks/03_gold_layer.ipynb                          (Sanika)
+  4. notebooks/databricks/04_mllib_models.ipynb                        (Hariharaa)
+  5. notebooks/databricks/05_additional_data_v2.ipynb                  (Rohan)
+  6. notebooks/databricks/06_forecasting_weather_regressors.ipynb      (Rohan)
+  7. notebooks/databricks/07_anomaly_detection.ipynb                   (Rohan)
+  8. notebooks/databricks/Dashboard 08.ipynb                           (All)
 
 ================================================================================
-Phase 3 Report (Google Doc — shared with instructors, Commenter access)
+MCP Server (Live)
 ================================================================================
-https://docs.google.com/document/d/1QDmqSbdc-WD6TW9BoJDXYNkMkgSl8-ngz0PdMk9Vosw/edit?usp=sharing
+  src/mcp/server.py — FastMCP + Prophet, deployed in Claude Desktop
+  Run: uvicorn src.mcp.server:app  OR  fastmcp run src/mcp/server.py
 
 ================================================================================
-Phase 3 Report (Local PDF)
+Final Report
 ================================================================================
-report/report phase 3 fixed.pdf
+  PDF  : report/final_report.pdf   (24 pages)
+  DOCX : report/final_report.docx
 
 ================================================================================
 Task Division
 ================================================================================
-  Vaishak G Kumar   : Repository setup, cluster configuration, bronze layer (01)
-  Sanika Najan      : Silver layer (02), gold layer aggregates and feature tables (03)
-  Hariharaa Sudan S : Spark MLlib models — RF, GBT, Linear Regression (04)
-  Rohan Marar       : Weather data integration + combined model (05),
-                      time-series forecasting with weather regressors (06),
-                      anomaly detection (07), summary report
+  Vaishak G Kumar   : Data pipeline, bronze layer (01), SARIMA, Prophet,
+                      MCP server (Phase 4), final report compilation
+  Sanika Najan      : Silver layer (02), gold layer aggregates and feature
+                      tables (03), RF, XGBoost, KNN (Phase 2)
+  Hariharaa Sudan S : Spark MLlib models — RF, GBT, Linear Regression (04),
+                      statistical tests, cross-framework ML comparison
+  Rohan Marar       : Weather integration (05), forecasting with weather
+                      regressors (06), anomaly detection (07),
+                      Phase 4 dashboard and final metrics
 
 ================================================================================
-Note on Version History and Collaboration Process
+Key Results
+================================================================================
+  Best classifier   : XGBoost — Accuracy 60.92%, Macro F1 0.588
+  Best forecast     : Prophet + NOAA weather — MAPE 11.56%
+  Weather lift      : -5.9% RMSE (3,236 -> 3,045 on 6-month holdout)
+  Equity gap        : ~3x (Schiller Park 144.7h vs Central 58.6h, p < 0.001)
+  MCP status        : Live in Claude Desktop
+
+================================================================================
+Note on Version History and Collaboration
 ================================================================================
 Each team member independently built and committed their assigned notebooks
 throughout the project. Commits were made iteratively using conventional commit

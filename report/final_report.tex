@@ -804,6 +804,7 @@ This section documents every significant issue encountered, with root cause and 
 \textbf{Outcome:} The medallion architecture made this tractable. Handoff points are persisted Delta tables, not in-memory objects, so two members could work in parallel on adjacent layers as long as the table contract was respected. Better than Phase 2 where each member maintained a local copy of cleaned data.
 \end{issuebox}
 
+\pagebreak
 \subsection{FastMCP 1.23 API Break}
 
 \begin{issuebox}
@@ -834,6 +835,7 @@ This section documents every significant issue encountered, with root cause and 
 \textbf{Lesson:} Imputing bad geographic data introduces systematic bias. Fewer accurate records $>$ more inaccurate ones.
 \end{issuebox}
 
+\clearpage
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Cross-Phase Results Summary}
 % ─────────────────────────────────────────────────────────────────────────────

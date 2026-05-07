@@ -21,17 +21,11 @@ An end-to-end data-intensive pipeline over **1.29 million Buffalo 311 service re
 
 ## 1 · The Numbers at a Glance
 
-```
-┌─────────────────────┬────────────────────┬─────────────────────┬──────────────────────┐
-│   TOTAL RECORDS     │  RESOLUTION RATE   │  MEDIAN RESPONSE    │   EQUITY GAP         │
-│   1,042,929         │     99.4%          │    116.8 hours      │   ~3× (p < 0.001)    │
-│   (cleaned)         │   (99,4% closed)   │   P90 = 643.1 h     │  Schiller vs Central │
-├─────────────────────┼────────────────────┼─────────────────────┼──────────────────────┤
-│  BEST CLASSIFIER    │  BEST FORECAST     │  WEATHER LIFT       │  MCP STATUS          │
-│  XGBoost            │  Prophet + NOAA    │  −5.9% RMSE         │  ✅ LIVE             │
-│  Acc 60.9% F1 0.588 │  MAPE 11.56%       │  3,236 → 3,045      │  Claude Desktop      │
-└─────────────────────┴────────────────────┴─────────────────────┴──────────────────────┘
-```
+| **Total Records** | **Resolution Rate** | **Median Response** | **Equity Gap** |
+|---|---|---|---|
+| **1,042,929** (cleaned) | **99.4%** (99.4% closed) | **116.8 hours** · P90 = 643.1 h | **~3×** (p < 0.001) · Schiller vs Central |
+| **Best Classifier** | **Best Forecast** | **Weather Lift** | **MCP Status** |
+| XGBoost · Acc 60.9% · F1 0.588 | Prophet + NOAA · MAPE 11.56% | −5.9% RMSE · 3,236 → 3,045 | ✅ LIVE · Claude Desktop |
 
 ---
 
@@ -39,12 +33,12 @@ An end-to-end data-intensive pipeline over **1.29 million Buffalo 311 service re
 
 Buffalo's 311 system is the city's primary non-emergency communication channel — 16 years of data, 250+ request types, ~100,000 requests/year at peak. The raw data exposes what the city's own dashboards hide: **which neighborhoods wait longest, and why**.
 
-```
-USE CASE 1 ── City Planners      → Forecast seasonal demand, pre-position crews
-USE CASE 2 ── Equity Auditors    → Quantify response-time disparities by neighborhood
-USE CASE 3 ── Housing Inspectors → Identify service hotspots for proactive enforcement
-USE CASE 4 ── Resource Managers  → Predict request-type mix, not just volume
-```
+| Use Case | Audience | Goal |
+|---|---|---|
+| UC1 | City Planners | Forecast seasonal demand, pre-position crews |
+| UC2 | Equity Auditors | Quantify response-time disparities by neighborhood |
+| UC3 | Housing Inspectors | Identify service hotspots for proactive enforcement |
+| UC4 | Resource Managers | Predict request-type mix, not just volume |
 
 **Why this matters:**
 - A Schiller Park resident waits **6 days** for a resolution a Central resident gets in **2.5 days**
@@ -88,17 +82,14 @@ Combined raw dataset: **1,284,936 rows · 34 columns · ~350 MB**
 | 16 | Timezone consistency | Convert to tz-naive US/Eastern | All aligned |
 | **17** | **Remove logical duplicates** | **Same address + type in 2h window** | **242,007 removed (18.8%)** |
 
-```
-CLEANING SUMMARY
-────────────────────────────────────────────────
-Initial rows   :  1,284,936
-Final rows     :  1,042,929
-Rows removed   :    242,007  (18.8%)
-Biggest step   :  Op 17 — logical deduplication
-Final columns  :  39
-Runtime        :  ~90 seconds
-────────────────────────────────────────────────
-```
+| Metric | Value |
+|---|---|
+| Initial rows | 1,284,936 |
+| Final rows | **1,042,929** |
+| Rows removed | 242,007 (18.8%) |
+| Biggest step | Op 17 — logical deduplication |
+| Final columns | 39 |
+| Runtime | ~90 seconds |
 
 **Audit trail:** `data/processed/cleaning_quality_report.json`
 
@@ -158,16 +149,15 @@ Garbage Missed      █░░░░░░░░░░░░░░░░░░░
 
 **Neighborhood response time gap:**
 
-```
-FASTEST ──────────────────────────────────── SLOWEST
-Central         ██░░░░░░░░░░░░░░░░░░  58.6 h
-Allentown       ████░░░░░░░░░░░░░░░░  94.7 h
-Elmwood Village ████░░░░░░░░░░░░░░░░  96.2 h
-Riverside       ███████████████░░░░░ 141.7 h
-Kenfield        ███████████████░░░░░ 141.8 h
-Kensington-Bay  ████████████████░░░░ 142.0 h
-Schiller Park   ████████████████████ 144.7 h  ← 2.5× slower than Central
-```
+| Neighborhood | Median Response Time |
+|---|---|
+| Central | 58.6 h ← fastest |
+| Allentown | 94.7 h |
+| Elmwood Village | 96.2 h |
+| Riverside | 141.7 h |
+| Kenfield | 141.8 h |
+| Kensington-Bay | 142.0 h |
+| **Schiller Park** | **144.7 h** ← 2.5× slower than Central |
 
 > **Statistical tests — both reject null at p < 0.001:**
 > - Kruskal-Wallis H = **7,240.4**, p < 0.001 (response time × neighborhood)
@@ -189,17 +179,19 @@ Schiller Park   ████████████████████ 144
 ## 5 · Phase 2 — Machine Learning
 
 **Chronological train/test split — no data leakage:**
-```
-TRAIN  2023-09-28 ──────────────────► 2024-03-25   (32,692 rows)
-TEST                                  2024-03-25 ── 2024-05-10   (8,174 rows)
-```
+
+| Split | Date Range | Rows |
+|---|---|---|
+| Train | 2023-09-28 → 2024-03-25 | 32,692 |
+| Test | 2024-03-25 → 2024-05-10 | 8,174 |
 
 **Target:** Response-time bucket (train-set tertiles)
-```
-FAST    ≤  40.4 h   (fastest third of training set)
-MEDIUM  ≤ 165.2 h   (middle third)
-SLOW    > 165.2 h   (slowest third)
-```
+
+| Class | Threshold |
+|---|---|
+| FAST | ≤ 40.4 h (fastest third) |
+| MEDIUM | ≤ 165.2 h (middle third) |
+| SLOW | > 165.2 h (slowest third) |
 
 ### 5.1 Classification Models
 
@@ -207,65 +199,52 @@ SLOW    > 165.2 h   (slowest third)
 
 ![XGBoost results](../outputs/xgboost_results.png)
 
-```
-┌─────────────────────────────────────────────┐
-│  XGBoost · Chen & Guestrin (2016)           │
-│  n_estimators=300  max_depth=8              │
-│  learning_rate=0.08  subsample=0.85         │
-├──────────────┬──────────────────────────────┤
-│  Accuracy    │  60.92%  ← best              │
-│  Macro F1    │   0.588  ← best              │
-│  Precision   │   0.603                      │
-│  Recall      │   0.618                      │
-│  Tuning time │  58.60 s                     │
-│  Total time  │  61.18 s                     │
-└──────────────┴──────────────────────────────┘
-```
+**XGBoost** · Chen & Guestrin (2016) · `n_estimators=300  max_depth=8  learning_rate=0.08  subsample=0.85`
+
+| Metric | Value |
+|---|---|
+| Accuracy | **60.92%** ← best |
+| Macro F1 | **0.588** ← best |
+| Precision | 0.603 |
+| Recall | 0.618 |
+| Tuning time | 58.60 s |
+| Total time | 61.18 s |
 
 #### Random Forest
 
 ![Random Forest results](../outputs/rf_results.png)
 
-```
-┌─────────────────────────────────────────────┐
-│  Random Forest · Breiman (2001)             │
-│  n_estimators=400  max_depth=24             │
-│  class_weight=balanced_subsample            │
-├──────────────┬──────────────────────────────┤
-│  Accuracy    │  57.96%                      │
-│  Macro F1    │   0.570                      │
-│  Precision   │   0.575                      │
-│  Recall      │   0.599                      │
-│  Tuning time │  44.83 s                     │
-└──────────────┴──────────────────────────────┘
-```
+**Random Forest** · Breiman (2001) · `n_estimators=400  max_depth=24  class_weight=balanced_subsample`
+
+| Metric | Value |
+|---|---|
+| Accuracy | 57.96% |
+| Macro F1 | 0.570 |
+| Precision | 0.575 |
+| Recall | 0.599 |
+| Tuning time | 44.83 s |
 
 #### KNN Baseline
 
 ![KNN results](../outputs/knn_results.png)
 
-```
-┌─────────────────────────────────────────────┐
-│  KNN · Cover & Hart (1967)                  │
-│  n_neighbors=31  weights=distance  p=1      │
-├──────────────┬──────────────────────────────┤
-│  Accuracy    │  53.51%  ← baseline          │
-│  Macro F1    │   0.537                      │
-│  Total time  │   7.23 s                     │
-└──────────────┴──────────────────────────────┘
-```
+**KNN** · Cover & Hart (1967) · `n_neighbors=31  weights=distance  p=1`
+
+| Metric | Value |
+|---|---|
+| Accuracy | 53.51% ← baseline |
+| Macro F1 | 0.537 |
+| Total time | 7.23 s |
 
 #### Head-to-Head Comparison
 
 ![Classification model comparison](../outputs/classification_model_comparison.png)
 
-```
-MODEL           ACCURACY   MACRO F1   RUNTIME   INTERPRETABILITY
-─────────────────────────────────────────────────────────────────
-XGBoost         60.92% ██  0.588 ██   61s ███   Medium
-Random Forest   57.96% ██  0.570 ██   47s ███   Medium-High
-KNN Baseline    53.51% █   0.537 █     7s █     Low
-```
+| Model | Accuracy | Macro F1 | Runtime | Interpretability |
+|---|---|---|---|---|
+| **XGBoost** | **60.92%** | **0.588** | 61 s | Medium |
+| Random Forest | 57.96% | 0.570 | 47 s | Medium-High |
+| KNN Baseline | 53.51% | 0.537 | 7 s | Low |
 
 ### 5.2 Time-Series Forecasting
 
@@ -314,19 +293,11 @@ Best MAPE (24-month test): 11.56%
 
 **Weather insights from regressor coefficients:**
 
-```
-INSIGHT 1 ── Snow → Infrastructure
-  Pearson r(monthly snowfall, road/pothole/debris requests) ≈ +0.41
-  Freeze-thaw cycle carries signal into spring
-
-INSIGHT 2 ── Heat → Quality-of-life
-  Extreme-heat days → lift in park / sanitation / litter volume
-  Consistent across years
-
-INSIGHT 3 ── Weather widens equity gap
-  Winter stretches response times disproportionately in slow neighborhoods
-  Adverse weather ≠ uniform delay — it amplifies existing inequity
-```
+| Insight | Finding |
+|---|---|
+| **Snow → Infrastructure** | Pearson r(monthly snowfall, road/pothole/debris requests) ≈ +0.41. Freeze-thaw cycle carries signal into spring. |
+| **Heat → Quality-of-life** | Extreme-heat days drive lift in park/sanitation/litter volume. Consistent across years. |
+| **Weather widens equity gap** | Winter stretches response times disproportionately in slow neighborhoods. Adverse weather amplifies existing inequity, not uniform delay. |
 
 ### 5.4 K-Means Clustering
 
@@ -356,24 +327,20 @@ Cluster 2  LOW vol  · FAST response  — Commercial / affluent
 
 ### 6.1 Medallion Architecture
 
-```
-                    ┌─────────────────────────────────────────────────────┐
-  Raw CSV           │  DATABRICKS · UNITY CATALOG · workspace.default     │
-  (1.29M rows)      │                                                     │
-  ──────────►  BRONZE ──► SILVER ──► GOLD (×4) ──► MLlib / Forecast     │
-              Vaishak    Sanika      Sanika          Hari / Rohan         │
-                    └─────────────────────────────────────────────────────┘
+**Pipeline:** Raw CSV (1.29M rows) → **BRONZE** (Vaishak) → **SILVER** (Sanika) → **GOLD ×4** (Sanika) → **MLlib / Forecast** (Hari / Rohan)  
+Platform: Databricks · Unity Catalog · `workspace.default`
 
-  BRONZE  bronze_buffalo311              Raw as received · + 2 metadata cols
-  SILVER  silver_buffalo311              Cleaned · Typed · Deduped · Standardized
-  GOLD    gold_response_metrics          Aggregates by neighborhood × type
-          gold_demand_forecast_features  Monthly demand + equity scores
-          gold_neighborhood_equity_features  Response gaps + percentile ranks
-          gold_mllib_feature_set         Joined feature matrix for MLlib
-  EXTRA   gold_combined_weather_features NOAA join (252,895 rows)
-          gold_request_volume_forecast   12-month forward forecast
-          gold_request_anomalies         4 consensus anomaly months
-```
+| Layer | Table | Description |
+|---|---|---|
+| BRONZE | `bronze_buffalo311` | Raw as received + 2 metadata cols |
+| SILVER | `silver_buffalo311` | Cleaned · Typed · Deduped · Standardized |
+| GOLD | `gold_response_metrics` | Aggregates by neighborhood × type |
+| GOLD | `gold_demand_forecast_features` | Monthly demand + equity scores |
+| GOLD | `gold_neighborhood_equity_features` | Response gaps + percentile ranks |
+| GOLD | `gold_mllib_feature_set` | Joined feature matrix for MLlib |
+| EXTRA | `gold_combined_weather_features` | NOAA join (252,895 rows) |
+| EXTRA | `gold_request_volume_forecast` | 12-month forward forecast |
+| EXTRA | `gold_request_anomalies` | 4 consensus anomaly months |
 
 **Delta Lake advantages used:**
 - ACID writes — concurrent notebook writes without corruption
@@ -402,17 +369,15 @@ cv = CrossValidator(
 
 ### 6.3 Phase 2 vs Phase 3 — Cross-Framework Parity
 
-```
-MODEL                  METRIC      sklearn (Ph2)   MLlib (Ph3)   DELTA
-─────────────────────────────────────────────────────────────────────────
-Random Forest          Accuracy       0.63           0.64         +0.01 ✅
-Random Forest          F1 Score        —             0.62           —
-Gradient Boosted Trees AUC-ROC        0.71           0.72         +0.01 ✅
-Linear Regression      RMSE (h)       48.2           47.8         −0.4  ✅
-Linear Regression      R²              —             0.68           —
-─────────────────────────────────────────────────────────────────────────
+| Model | Metric | sklearn (Ph2) | MLlib (Ph3) | Delta |
+|---|---|---|---|---|
+| Random Forest | Accuracy | 0.63 | **0.64** | +0.01 ✅ |
+| Random Forest | F1 Score | — | 0.62 | — |
+| Gradient Boosted Trees | AUC-ROC | 0.71 | **0.72** | +0.01 ✅ |
+| Linear Regression | RMSE (h) | 48.2 | **47.8** | −0.4 ✅ |
+| Linear Regression | R² | — | 0.68 | — |
+
 All metrics maintained or improved. Migration to Spark did not degrade performance.
-```
 
 ### 6.4 Weather Integration
 
@@ -430,18 +395,23 @@ All metrics maintained or improved. Migration to Spark did not degrade performan
 
 **Method:** Prophet residuals (|z| > 2) **AND** Isolation Forest (contamination=0.10) — consensus only.
 
-```
-Months analyzed          : 191
-Prophet-flagged          :   9
-Isolation Forest flagged :  19
-CONSENSUS ANOMALIES      :   4
-  ├─ 2022-01  actual=10,778  expected=7,668  z=+3.09  → non-weather
-  ├─ 2019-01  actual= 5,258  expected=7,841  z=−2.57  → weather-driven (snowfall)
-  ├─ 2015-02  actual= 9,796  expected=7,525  z=+2.26  → weather-driven (extreme cold)
-  └─ 2018-07  actual=10,036  expected=7,940  z=+2.08  → non-weather
+| Metric | Value |
+|---|---|
+| Months analyzed | 191 |
+| Prophet-flagged | 9 |
+| Isolation Forest flagged | 19 |
+| **Consensus anomalies** | **4** |
 
-Output table: gold_request_anomalies
-```
+**Consensus anomaly detail:**
+
+| Month | Actual | Expected | Z-Score | Driver |
+|---|---|---|---|---|
+| 2022-01 | 10,778 | 7,668 | +3.09 | Non-weather |
+| 2019-01 | 5,258 | 7,841 | −2.57 | Weather-driven (snowfall) |
+| 2015-02 | 9,796 | 7,525 | +2.26 | Weather-driven (extreme cold) |
+| 2018-07 | 10,036 | 7,940 | +2.08 | Non-weather |
+
+Output table: `gold_request_anomalies`
 
 ---
 
@@ -453,16 +423,16 @@ Output table: gold_request_anomalies
 
 **8 dashboard sections — all executed with live Spark data:**
 
-```
-Section 1 · KPI Banner           8 metric cards (live from silver table)
-Section 2 · Volume & Trends      Monthly time series · Annual bars · Top types
-Section 3 · Equity Analysis      Neighborhood bars coloured by quartile · District chart
-Section 4 · Classification       Grouped bar comparison · Accuracy · Runtime
-Section 5 · Forecasting          Monthly + 12-mo forecast · SARIMA vs Prophet vs +wx
-Section 6 · MLlib Parity         Side-by-side bars for 3 models
-Section 7 · K-Means              Cluster scatter + profile table
-Section 8 · MCP Tool             Code snippet · JSON example · 18-month forecast chart
-```
+| Section | Content |
+|---|---|
+| 1 · KPI Banner | 8 metric cards (live from silver table) |
+| 2 · Volume & Trends | Monthly time series · Annual bars · Top types |
+| 3 · Equity Analysis | Neighborhood bars coloured by quartile · District chart |
+| 4 · Classification | Grouped bar comparison · Accuracy · Runtime |
+| 5 · Forecasting | Monthly + 12-mo forecast · SARIMA vs Prophet vs +wx |
+| 6 · MLlib Parity | Side-by-side bars for 3 models |
+| 7 · K-Means | Cluster scatter + profile table |
+| 8 · MCP Tool | Code snippet · JSON example · 18-month forecast chart |
 
 Interactive version: `slides/phase4_rohan_dashboard.html`
 
@@ -472,20 +442,12 @@ Interactive version: `slides/phase4_rohan_dashboard.html`
 
 **Architecture:**
 
-```
-City Planner types natural-language query in Claude Desktop
-         │
-         ▼
-Claude LLM ──► picks tool ──► buffalo-311-forecaster/predict
-                                        │
-                               FastMCP server (src/mcp/server.py)
-                                        │
-                               Lazy-load prophet_model.pkl
-                                        │
-                               Returns JSON: point estimate + 95% CI
-                                        │
-         ◄──────────────────── Claude formats as readable response
-```
+1. City Planner types natural-language query in Claude Desktop
+2. Claude LLM selects the `buffalo-311-forecaster/predict` tool
+3. FastMCP server (`src/mcp/server.py`) receives the call
+4. Lazy-loads `prophet_model.pkl` on first invocation
+5. Returns JSON: point estimate + 95% CI
+6. Claude formats the JSON as a readable natural-language response
 
 **Two tools exposed:**
 
@@ -521,14 +483,12 @@ Claude uses predict("2025-06", "2026-05") →
 
 **Why MCP over REST API:**
 
-```
-REST API                          MCP Tool
-────────────────────────────────────────────────────────
-Client must know endpoint URL     LLM discovers tool automatically
-Client must format parameters     LLM fills arguments from natural language
-No self-description               model_info() exposes training metrics inline
-Requires client SDK               Zero client-side setup beyond config entry
-```
+| REST API | MCP Tool |
+|---|---|
+| Client must know endpoint URL | LLM discovers tool automatically |
+| Client must format parameters | LLM fills arguments from natural language |
+| No self-description | `model_info()` exposes training metrics inline |
+| Requires client SDK | Zero client-side setup beyond config entry |
 
 ---
 
@@ -675,15 +635,13 @@ Lesson:   Imputing bad geographic data introduces systematic bias.
 
 ### 9.2 ML Progression
 
-```
-PHASE 2 (scikit-learn)          PHASE 3 (Spark MLlib)
-────────────────────────────────────────────────────────────
-Random Forest    Acc 0.63   →   Random Forest    Acc 0.64  ↑
-XGBoost          AUC 0.71   →   GBT              AUC 0.72  ↑
-KNN              Acc 0.535  →   Linear Reg       RMSE 47.8 ↑
-────────────────────────────────────────────────────────────
-All metrics maintained or improved. Distributed Spark = no regression.
-```
+| Model | Phase 2 (scikit-learn) | Phase 3 (Spark MLlib) | Change |
+|---|---|---|---|
+| Random Forest | Acc 0.63 | Acc 0.64 | ↑ |
+| XGBoost / GBT | AUC 0.71 | AUC 0.72 | ↑ |
+| KNN / Linear Reg | Acc 0.535 | RMSE 47.8 | ↑ |
+
+All metrics maintained or improved. Distributed Spark introduced no regression.
 
 ### 9.3 Artifact Registry
 
@@ -715,37 +673,11 @@ All metrics maintained or improved. Distributed Spark = no regression.
 
 ## 10 · Stakeholder Impact
 
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│  UC1 + UC4 · OPERATIONS & RESOURCE PLANNING                         │
-│                                                                      │
-│  Tool: MCP predict() → Claude Desktop (✅ live)                     │
-│  "What does 311 demand look like next February?"                    │
-│                                                                      │
-│  • Pre-position road crews before snowfall events                    │
-│  • Stage sanitation before heat waves                                │
-│  • Allocate the RIGHT crews (type-mix), not just MORE crews         │
-└──────────────────────────────────────────────────────────────────────┘
-
-┌──────────────────────────────────────────────────────────────────────┐
-│  UC2 · EQUITY AUDITORS                                               │
-│                                                                      │
-│  Evidence: Kruskal-Wallis H=7,240 · p<0.001 · neighborhood map     │
-│                                                                      │
-│  • Gap is structural — not random variation                         │
-│  • Weather amplifies inequity — worst delays in worst storms        │
-│  • Map + statistics = presentable in policy meetings                │
-└──────────────────────────────────────────────────────────────────────┘
-
-┌──────────────────────────────────────────────────────────────────────┐
-│  UC3 · HOUSING INSPECTORS                                            │
-│                                                                      │
-│  Tool: K-Means cluster typology (k=3, silhouette 0.449)            │
-│                                                                      │
-│  • Cluster 0: High burden · East Side → proactive sweep priority   │
-│  • Routing tool, not just a statistic                               │
-└──────────────────────────────────────────────────────────────────────┘
-```
+| Use Case | Tool / Evidence | Impact |
+|---|---|---|
+| **UC1 + UC4 · Operations & Resource Planning** | MCP `predict()` → Claude Desktop (✅ live) | Pre-position road crews before snowfall; stage sanitation before heat waves; allocate the right crew type-mix, not just more crews |
+| **UC2 · Equity Auditors** | Kruskal-Wallis H = 7,240 · p < 0.001 · neighborhood map | Gap is structural, not random. Weather amplifies inequity. Statistics + map = presentable in policy meetings |
+| **UC3 · Housing Inspectors** | K-Means cluster typology (k=3, silhouette 0.449) | Cluster 0 (East Side) = proactive sweep priority. Routing tool, not just a statistic |
 
 ---
 
@@ -796,22 +728,11 @@ All metrics maintained or improved. Distributed Spark = no regression.
 
 ## 12 · Conclusion
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│  THREE FINDINGS THAT STAND UP TO SCRUTINY                          │
-│                                                                     │
-│  1. FORECASTABLE   Prophet + NOAA weather reaches 11.56% MAPE.    │
-│                    The MCP tool is live in Claude Desktop.         │
-│                                                                     │
-│  2. MEASURABLE     H = 7,240.4, p < 0.001.                        │
-│                    Schiller Park waits 3× longer than Central.     │
-│                    The gap is structural, not noise.               │
-│                                                                     │
-│  3. WEATHER WIDENS IT   Adverse weather doesn't add uniform delay. │
-│                    It stretches already-long times in              │
-│                    underserved neighborhoods.                       │
-└─────────────────────────────────────────────────────────────────────┘
-```
+**Three findings that stand up to scrutiny:**
+
+1. **Forecastable** — Prophet + NOAA weather reaches 11.56% MAPE. The MCP tool is live in Claude Desktop.
+2. **Measurable** — H = 7,240.4, p < 0.001. Schiller Park waits 3× longer than Central. The gap is structural, not noise.
+3. **Weather widens it** — Adverse weather does not add uniform delay. It stretches already-long times in underserved neighborhoods.
 
 The Bronze→Silver→Gold medallion architecture on Databricks provides a stable, reproducible, scalable foundation. All four use cases are addressed. The pipeline is not a research artifact — the MCP server is live, the dashboard runs on real data, and the anomaly detection has already flagged four historically significant months with attribution.
 

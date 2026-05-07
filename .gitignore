@@ -2,9 +2,12 @@
 data/raw/*.csv
 data/raw/*.xlsx
 data/raw/*.json
+data/processed/*.csv
 
-# Project PDF (not for git)
+# PDFs — ignore bulk data PDFs, keep report and assignment PDFs tracked explicitly
 *.pdf
+!report/final_report.pdf
+!report/phase1_report.pdf
 
 # LaTeX build artifacts
 *.aux
@@ -13,6 +16,10 @@ data/raw/*.json
 *.toc
 *.bbl
 *.blg
+
+# Word lock files
+~$*.docx
+~$*.doc
 
 # Internal dev docs
 context.md
@@ -39,5 +46,3 @@ Thumbs.db
 
 # Jupyter
 .ipynb_checkpoints/
-SUBMISSION.txt
-data/processed/*.csv
